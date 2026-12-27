@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints
 
 FIELD_MESSAGES = {
     "email": "Enter a valid email address.",
@@ -27,10 +27,3 @@ class Registration(BaseModel):
         ),
     ]
     password: Annotated[str, StringConstraints(min_length=10, max_length=128)]
-
-
-def field_errors(error: ValidationError) -> dict[str, str]:
-    """Return one plain message for each invalid field."""
-    return {
-        name: FIELD_MESSAGES[name] for name in (str(detail["loc"][0]) for detail in error.errors())
-    }

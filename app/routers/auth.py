@@ -22,7 +22,8 @@ from app.core.database import SessionDep
 from app.core.security import new_token
 from app.core.templating import render
 from app.models import User
-from app.schemas.auth import Registration, field_errors
+from app.schemas.auth import FIELD_MESSAGES, Registration
+from app.schemas.forms import field_errors
 from app.services import accounts
 from app.services.github import CALLBACK_PATH, GitHubOAuth, GitHubUnavailableError
 
@@ -134,7 +135,10 @@ async def register(
         registration = Registration(email=email, username=username, password=password)
     except ValidationError as error:
         return register_page(
-            request, field_errors(error), status.HTTP_422_UNPROCESSABLE_CONTENT, **values
+            request,
+            field_errors(error, FIELD_MESSAGES),
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            **values,
         )
     try:
         user = await accounts.register(session, registration)

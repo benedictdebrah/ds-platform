@@ -3,7 +3,8 @@ from pydantic import ValidationError
 
 from app.core.auth import DEFAULT_DESTINATION, safe_destination
 from app.core.security import hash_password, verify_password
-from app.schemas.auth import Registration, field_errors
+from app.schemas.auth import FIELD_MESSAGES, Registration
+from app.schemas.forms import field_errors
 from tests.conftest import ClientFactory
 
 # These requests must be decided before the database is needed.
@@ -37,7 +38,7 @@ def test_invalid_registrations_are_explained(values: dict[str, str], field: str)
     with pytest.raises(ValidationError) as caught:
         Registration(**(valid | values))
 
-    assert list(field_errors(caught.value)) == [field]
+    assert list(field_errors(caught.value, FIELD_MESSAGES)) == [field]
 
 
 @pytest.mark.parametrize("path", ["/", "/lessons/mean", "/search?q=a&page=2"])
