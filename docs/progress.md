@@ -24,10 +24,8 @@
 - **End-to-end checks.** One test covers everything from a lesson's source file to saved progress,
   including later changes and failed publications. GitHub itself is not covered, and storage is
   simulated.
-
-## Next
-
-1. Full documentation
+- **Documentation and review.** Guides for developers, authors and operators. The review fixed a crash
+  on malformed addresses and completed the webhook's API description.
 
 ## Decisions
 
@@ -52,6 +50,7 @@
 | Requests state the wanted completion instead of switching it | Repeated clicks and retries cannot undo progress. |
 | The curriculum repository imports this repository's manifest rules | A manifest that passes there is accepted here. |
 | Lessons use Python only | One language keeps lessons, builds and contributions simple. |
+| No interactive API page in production | It runs scripts from another site, which could act as a logged-in learner. |
 | MIT for code, CC BY-SA 4.0 for curriculum | Open reuse of the application, with share-alike lessons. |
 
 ## Known issues
