@@ -1,0 +1,47 @@
+# ds-platform
+
+An open-source, self-paced data science learning platform. This repository holds the web
+application. Lessons live in a separate `ds-curriculum` repository.
+
+The project is at an early stage: only the application foundation exists so far. See
+[docs/progress.md](docs/progress.md) for what works and what comes next.
+
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/), which also installs Python 3.12
+- Docker with Compose
+
+## Run locally
+
+1. Copy `.env.example` to `.env` and replace every `change-me`. The password in `DATABASE_URL`
+   must match `POSTGRES_PASSWORD`.
+2. Start the application and PostgreSQL:
+
+   ```sh
+   docker compose up --build
+   ```
+
+3. Open <http://localhost:8000/health/ready>, or <http://localhost:8000/docs> for the API.
+
+Changes under `app/` reload automatically. Add `--profile redis` before `up` to start Redis too.
+
+On Windows with Docker installed inside WSL, run Docker commands from the WSL shell and keep the
+`docker compose up` terminal open.
+
+## Test
+
+```sh
+uv sync
+uv run pytest tests/unit
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+```
+
+Integration tests need PostgreSQL. Compose creates a `ds_platform_test` database the first time
+it starts. Set `TEST_DATABASE_URL` to the same value as `DATABASE_URL`, but ending in
+`/ds_platform_test`, then run `uv run pytest`. Without it, integration tests are skipped.
+
+## License
+
+[MIT](LICENSE)
