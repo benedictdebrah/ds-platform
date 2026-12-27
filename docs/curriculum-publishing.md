@@ -47,7 +47,39 @@ lesson:
 }
 ```
 
-For now, files are read from the directory in `CONTENT_DIR`. S3-compatible storage is planned.
+Files are read from the directory in `CONTENT_DIR`, or from S3-compatible storage such as Cloudflare R2
+when the `STORAGE_*` settings are set. The application only reads, so give it read-only credentials.
+
+## What lessons can contain
+
+Each lesson file is an HTML fragment without its title, which the page adds. In Quarto, use these
+options, with a template that contains only `$body$`, and publish only the contents of the `<body>`
+element that Quarto adds:
+
+```yaml
+format:
+  html:
+    template: fragment.html
+    theme: none
+    minimal: true
+    html-math-method: mathjax
+```
+
+- **Equations** stay as LaTeX in the HTML, and KaTeX draws them in the browser.
+- **Scripts never run.** The browser blocks them, so HTML widgets do not work.
+- **Interactive charts** are Plotly figures stored as data, which the platform draws:
+
+  ```html
+  <div data-plotly role="img" aria-label="What the chart shows">
+    <script type="application/json">{"data": [], "layout": {}}</script>
+  </div>
+  ```
+
+- **Images and CSV files** are published in the same revision and linked with relative paths. Other
+  file types are not served.
+- **Links to other lessons** can use the relative path of their `.qmd` or `.html` file.
+
+A lesson that is missing, or differs from its published checksum, is replaced by a notice and logged.
 
 ## Notice
 

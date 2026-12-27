@@ -13,14 +13,16 @@
   [curriculum-publishing.md](curriculum-publishing.md).
 - **Authentication.** Registration, login, logout, GitHub login and protected routes. GitHub login is
   tested against a simulated GitHub only. See [authentication.md](authentication.md).
+- **Lesson delivery.** Path, course and lesson pages, local and S3-compatible storage, an in-memory
+  cache, and equations and interactive charts. S3 is tested against a simulated server only. See
+  [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
 
 ## Next
 
-1. Lesson delivery, including S3-compatible storage
-2. Learner progress and project submissions
-3. Curriculum repository and publishing workflow
-4. End-to-end checks
-5. Full documentation
+1. Learner progress and project submissions
+2. Curriculum repository and publishing workflow
+3. End-to-end checks
+4. Full documentation
 
 ## Decisions
 
@@ -39,16 +41,18 @@
 | Refuse cross-site requests by browser headers instead of form tokens | It covers every form and HTMX request, including login, and cannot be forgotten. |
 | Never join accounts by matching email | Registration does not verify addresses, so joining could give away an account. |
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
+| Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |
+| Self-hosted libraries with fixed checksums | Pages need no third-party servers, and builds need no Node.js. |
+| Cache lessons in memory without expiry | Published files never change, so a cached copy is never out of date. |
 | MIT for code, CC BY-SA 4.0 for curriculum | Open reuse of the application, with share-alike lessons. |
 
 ## Known issues
 
 - Login attempts are not limited, and there is no email verification or password reset. See
   [authentication.md](authentication.md#before-a-public-launch).
-- Pages have no styling yet. Tailwind CSS arrives with lesson delivery.
-- Redis settings are validated but not used yet.
-- S3-compatible storage is not supported yet. The application refuses to start when it is configured.
-- Rendered lessons are listed with checksums, but those files are not read or checked until lessons
-  are delivered.
+- Redis settings are validated but not used. Each process has its own cache.
+- Lessons are checked against their published checksums, but images and data files are not.
+- Collapsible Quarto callouts lose their collapsing when rendered without a theme. The curriculum
+  repository needs a filter that writes `<details>` elements.
 - Published revisions are never deleted from storage.
 - There is no continuous integration workflow for this repository yet.

@@ -3,8 +3,8 @@
 An open-source, self-paced data science learning platform. This repository holds the web
 application. Lessons live in a separate `ds-curriculum` repository.
 
-The project is at an early stage. It has accounts and can synchronize a curriculum, but does not show
-lessons yet.
+The project is at an early stage. It has accounts, synchronizes a curriculum and shows its lessons, but
+does not record learners' progress yet.
 
 - [Progress](docs/progress.md): what works and what comes next
 - [Database](docs/database.md): schema and migrations
@@ -20,16 +20,21 @@ lessons yet.
 
 1. Copy `.env.example` to `.env` and replace every `change-me`. The password in `DATABASE_URL`
    must match `POSTGRES_PASSWORD`.
-2. Start PostgreSQL, apply database migrations and start the application:
+2. Start PostgreSQL, apply database migrations, build the styles and start the application:
 
    ```sh
    docker compose up --build
    ```
 
-3. Open <http://localhost:8000/register> to create an account.
+3. Open <http://localhost:8000>. It stays empty until a curriculum is
+   [published](docs/curriculum-publishing.md).
    <http://localhost:8000/health/ready> reports whether the database is reachable.
 
-Changes under `app/` reload automatically. Add `--profile redis` before `up` to start Redis too.
+Changes under `app/` reload automatically, including styles. To build styles without Compose, run
+`uv run python scripts/build_assets.py`. It downloads fixed versions of Tailwind CSS, HTMX, KaTeX and
+Plotly, and checks each download against a known checksum. Node.js is not needed.
+
+Add `--profile redis` before `up` to start Redis too.
 
 On Windows with Docker installed inside WSL, run Docker commands from the WSL shell and keep the
 `docker compose up` terminal open.
