@@ -1,9 +1,28 @@
 # Development environment. Ports are published on localhost only.
 name: ds-platform
 
+x-app: &app
+  build: .
+  env_file: .env
+  environment: &app-environment
+    DATABASE_URL: postgresql+asyncpg://ds_platform:${POSTGRES_PASSWORD}@db:5432/ds_platform
+
 services:
+  # Applies pending migrations, then exits.
+  migrate:
+    <<: *app
+    command: [alembic, upgrade, head]
+    healthcheck:
+      disable: true
+    volumes:
+      - ./alembic:/srv/alembic:ro
+      - ./app:/srv/app:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
-    build: .
+    <<: *app
     command:
       - uvicorn
       - --factory
@@ -15,9 +34,8 @@ services:
       - --reload
       - --reload-dir
       - app
-    env_file: .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://ds_platform:${POSTGRES_PASSWORD}@db:5432/ds_platform
+      <<: *app-environment
       # File change events do not cross from Windows drives into WSL containers.
       WATCHFILES_FORCE_POLLING: "true"
     ports:
@@ -27,6 +45,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   db:
     image: postgres:16-alpine
