@@ -24,7 +24,8 @@ curriculum_syncs
 ## Rules
 
 **Identity.** The manifest `key` permanently identifies a curriculum item, including after it is
-archived. Titles, slugs, positions and parents can change without affecting progress.
+archived. Titles, slugs, positions and parents can change without affecting progress. See
+[curriculum-publishing.md](curriculum-publishing.md) for how changes are applied.
 
 **Removal.** Curriculum items are archived by setting `archived_at`. The database refuses to delete
 a lesson that has completions or submissions, or a parent that still has children. Deleting an

@@ -8,16 +8,18 @@
 - **Database schema.** Models, constraints and the initial migration, with tests that apply and
   reverse it, compare it with the models, and check that learner history is protected. See
   [database.md](database.md).
+- **Curriculum synchronization.** Manifest validation, a signed webhook, and all-or-nothing updates
+  that are safe to repeat and keep learner history. See
+  [curriculum-publishing.md](curriculum-publishing.md).
 
 ## Next
 
-1. Curriculum manifest, synchronization and signed webhook
-2. Authentication
-3. Lesson delivery
-4. Learner progress and project submissions
-5. Curriculum repository and publishing workflow
-6. End-to-end checks
-7. Full documentation
+1. Authentication
+2. Lesson delivery, including S3-compatible storage
+3. Learner progress and project submissions
+4. Curriculum repository and publishing workflow
+5. End-to-end checks
+6. Full documentation
 
 ## Decisions
 
@@ -31,12 +33,16 @@
 | Permanent `key` for each curriculum item | Renaming or reordering must not affect learner progress. |
 | Archive removed curriculum, and restrict deletion in the database | Completions and submissions must survive content changes and mistakes. |
 | Platform-wide lesson slugs | A lesson keeps its URL when it moves to another section. |
+| Sign one checksum that covers every published file | A small webhook payload can authenticate a whole revision. |
+| Apply revisions during the webhook request | The publishing workflow learns the result, and no job queue is needed. |
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
 | MIT for code, CC BY-SA 4.0 for curriculum | Open reuse of the application, with share-alike lessons. |
 
 ## Known issues
 
-- Swapping the slugs of two active lessons must be done in two steps during synchronization,
-  because slug uniqueness is checked immediately.
-- GitHub OAuth, webhook, storage and Redis settings are validated but not used yet.
+- GitHub OAuth and Redis settings are validated but not used yet.
+- S3-compatible storage is not supported yet. The application refuses to start when it is configured.
+- Rendered lessons are listed with checksums, but those files are not read or checked until lessons
+  are delivered.
+- Published revisions are never deleted from storage.
 - There is no continuous integration workflow for this repository yet.
