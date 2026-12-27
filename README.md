@@ -3,11 +3,12 @@
 An open-source, self-paced data science learning platform. This repository holds the web
 application. Lessons live in a separate `ds-curriculum` repository.
 
-The project is at an early stage. It can store and synchronize a curriculum, but has no pages for
-learners yet.
+The project is at an early stage. It has accounts and can synchronize a curriculum, but does not show
+lessons yet.
 
 - [Progress](docs/progress.md): what works and what comes next
 - [Database](docs/database.md): schema and migrations
+- [Authentication](docs/authentication.md): accounts, protected routes and GitHub login
 - [Curriculum publishing](docs/curriculum-publishing.md): manifest format and signed webhook
 
 ## Requirements
@@ -25,7 +26,8 @@ learners yet.
    docker compose up --build
    ```
 
-3. Open <http://localhost:8000/health/ready>, or <http://localhost:8000/docs> for the API.
+3. Open <http://localhost:8000/register> to create an account.
+   <http://localhost:8000/health/ready> reports whether the database is reachable.
 
 Changes under `app/` reload automatically. Add `--profile redis` before `up` to start Redis too.
 
