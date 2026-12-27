@@ -114,6 +114,7 @@ async def test_first_login_creates_an_account_and_later_ones_reuse_it(
 
     [user] = await users(database)
     assert (user.github_id, user.username, user.email) == (42, "octo-ada", "octo@example.org")
+    assert user.email_verified_at is not None
     assert user.avatar_url == "https://a/2"
     assert user.hashed_password is None
 

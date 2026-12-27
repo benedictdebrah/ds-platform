@@ -65,6 +65,7 @@ async def log_in_with_github(session: AsyncSession, profile: GitHubProfile) -> U
         if not user.is_active:
             raise GitHubLoginError("This account is disabled.")
         user.avatar_url = profile.avatar_url
+        _trust_verified_email(user, profile)
         return user
 
     if profile.email is None:
@@ -74,6 +75,7 @@ async def log_in_with_github(session: AsyncSession, profile: GitHubProfile) -> U
     for _ in range(USERNAME_ATTEMPTS):
         user = User(
             email=profile.email,
+            email_verified_at=func.now(),
             username=username,
             github_id=profile.id,
             avatar_url=profile.avatar_url,
@@ -100,12 +102,30 @@ async def connect_github(session: AsyncSession, user: User, profile: GitHubProfi
         raise GitHubLoginError("Your account is already connected to a different GitHub account.")
     user.github_id = profile.id
     user.avatar_url = profile.avatar_url
+    _trust_verified_email(user, profile)
     try:
         await _save(session, user)
     except AccountConflictError as conflict:
         raise GitHubLoginError(
             "That GitHub account is already connected to another account."
         ) from conflict
+
+
+def _trust_verified_email(user: User, profile: GitHubProfile) -> None:
+    """GitHub only reports addresses it has verified, so the same one needs no second check."""
+    if user.email_verified_at is None and (profile.email or "").lower() == user.email.lower():
+        user.email_verified_at = func.now()
+
+
+async def change_unverified_email(
+    session: AsyncSession, user: User, email: str, password: str
+) -> bool:
+    """Correct a mistyped address. Returns whether the password was right."""
+    valid, _ = await verify_password(password, user.hashed_password)
+    if valid:
+        user.email = email
+        await _save(session, user)
+    return valid
 
 
 async def _save(session: AsyncSession, user: User) -> None:

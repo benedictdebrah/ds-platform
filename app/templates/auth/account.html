@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "auth/_field.html" import field %}
 {% block title %}Account{% endblock %}
 {% block content %}
   <h1 class="page-title">Account</h1>
@@ -9,7 +10,7 @@
     </div>
     <div class="flex justify-between gap-4 py-3">
       <dt class="text-muted">Email</dt>
-      <dd class="min-w-0 break-words">{{ user.email }}</dd>
+      <dd class="min-w-0 text-right break-words">{{ user.email }}{% if email_enabled %}<span class="block text-sm text-muted">{{ "Confirmed" if user.email_verified_at else "Not confirmed yet" }}</span>{% endif %}</dd>
     </div>
     <div class="flex justify-between gap-4 py-3">
       <dt class="text-muted">GitHub</dt>
@@ -24,4 +25,26 @@
       </dd>
     </div>
   </dl>
+  {% if email_enabled and not user.email_verified_at %}
+    <section aria-labelledby="confirm" class="mt-8 max-w-md rounded-lg bg-surface p-5">
+      <h2 id="confirm" class="font-semibold">Confirm your email</h2>
+      {% if sent %}
+        <p role="status" class="mt-2">We sent a link to {{ user.email }}. It works for one day.</p>
+      {% elif limited %}
+        <p role="alert" class="mt-2">We already sent several emails. Look in your spam folder, or try again in an hour.</p>
+      {% else %}
+        <p class="mt-2 text-muted">Open the link we sent you, so that you can get back in if you forget your password.</p>
+      {% endif %}
+      <form action="/account/verification" method="post" class="mt-3"><button type="submit" class="link">Send a new link</button></form>
+      <details class="mt-3"{% if error %} open{% endif %}>
+        <summary class="cursor-pointer">Wrong address?</summary>
+        {% if error %}<p role="alert" class="mt-3 text-red-800">{{ error }}</p>{% endif %}
+        <form action="/account/email" method="post" class="mt-3 space-y-4">
+          {{ field("email", "Correct email", "email", "email", value=email) }}
+          {{ field("password", "Your password", "password", "current-password") }}
+          <button type="submit" class="button">Change and send link</button>
+        </form>
+      </details>
+    </section>
+  {% endif %}
 {% endblock %}

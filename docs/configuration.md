@@ -21,13 +21,19 @@ names the setting without showing its value.
 | `STATIC_DIR` | | `var/static` | Folder with built styles and scripts |
 | `GITHUB_CLIENT_ID` | For GitHub login | | See [authentication.md](authentication.md#setting-up-github-login) |
 | `GITHUB_CLIENT_SECRET` | For GitHub login | | |
+| `SMTP_HOST` | For email | | Server of the email provider. See [authentication.md](authentication.md#setting-up-email) |
+| `EMAIL_FROM` | For email | | Address that emails come from |
+| `SMTP_PORT` | | `587` | |
+| `SMTP_SECURITY` | | `starttls` | `starttls`, `tls` (usually port 465), or `none` for a local test server |
+| `SMTP_USERNAME` | If the server needs a login | | |
+| `SMTP_PASSWORD` | If the server needs a login | | |
 | `REDIS_URL` | | | Reserved. Not used yet. |
 
-Settings that belong together must be set together: the two for publishing, the two for GitHub, and
-the first four for storage.
+Settings that belong together must be set together: the two for publishing, the two for GitHub,
+the first four for storage, `SMTP_HOST` with `EMAIL_FROM`, and `SMTP_USERNAME` with `SMTP_PASSWORD`.
 
 With `ENVIRONMENT=production`, both secrets need at least 32 characters, `APP_URL` must use `https`,
-and the interactive API page is switched off. Create a secret with:
+email must be encrypted, and the interactive API page is switched off. Create a secret with:
 
 ```sh
 python -c "import secrets; print(secrets.token_urlsafe(48))"

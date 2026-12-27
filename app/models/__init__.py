@@ -11,14 +11,16 @@ from app.models.curriculum import (
     lesson_prerequisites,
 )
 from app.models.progress import LessonCompletion, ProjectSubmission
-from app.models.user import User, UserSession
+from app.models.user import EmailLink, LinkPurpose, User, UserSession
 
 __all__ = [
     "Base",
     "Course",
     "CurriculumSync",
+    "EmailLink",
     "Lesson",
     "LessonCompletion",
+    "LinkPurpose",
     "Path",
     "ProjectSubmission",
     "Section",

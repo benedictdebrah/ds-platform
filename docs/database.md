@@ -5,7 +5,7 @@ PostgreSQL 16 or newer. Models are in `app/models/`, migrations in `alembic/vers
 ## Structure
 
 ```text
-paths ─< courses ─< sections ─< lessons ─< lesson_completions >─ users ─< sessions
+paths ─< courses ─< sections ─< lessons ─< lesson_completions >─ users ─< sessions, email_links
                                   │   └──< project_submissions >─ users
                                   └─< lesson_prerequisites >─ lessons
 curriculum_syncs
@@ -15,6 +15,7 @@ curriculum_syncs
 |---|---|
 | `users` | Accounts. Each needs a password hash, a GitHub ID or both. |
 | `sessions` | Revocable logins. Stores a hash of the cookie token, never the token. |
+| `email_links` | Links for password reset and email verification that work once. Stores hashes only. |
 | `paths`, `courses`, `sections`, `lessons` | Curriculum structure, mirrored from the manifest. |
 | `lesson_prerequisites` | Lessons recommended before another lesson. |
 | `lesson_completions` | One row per learner and completed lesson. |
@@ -29,7 +30,7 @@ archived. Titles, slugs, positions and parents can change without affecting prog
 
 **Removal.** Curriculum items are archived by setting `archived_at`. The database refuses to delete
 a lesson that has completions or submissions, or a parent that still has children. Deleting an
-account removes that learner's sessions, completions and submissions.
+account removes that learner's sessions, email links, completions and submissions.
 
 **Slugs.** Path and lesson slugs are unique among active items, and course slugs are unique within
 their path. Lesson slugs are platform-wide so that a lesson keeps its URL when it moves. Archiving

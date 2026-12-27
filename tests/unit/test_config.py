@@ -47,6 +47,8 @@ def test_validation_errors_do_not_reveal_secrets(monkeypatch: pytest.MonkeyPatch
         ({"GITHUB_CLIENT_ID": "id"}, "github_client_secret"),
         ({"STORAGE_BUCKET": "lessons"}, "storage_endpoint_url"),
         ({"WEBHOOK_SECRET": LONG_SECRET}, "curriculum_repository"),
+        ({"SMTP_HOST": "mail.example.org"}, "email_from"),
+        ({"SMTP_USERNAME": "school"}, "smtp_password"),
     ],
 )
 def test_partial_groups_are_rejected(
@@ -69,6 +71,14 @@ def test_partial_groups_are_rejected(
                 "WEBHOOK_SECRET": "short",
             },
             "webhook_secret",
+        ),
+        (
+            {
+                "SECRET_KEY": LONG_SECRET,
+                "APP_URL": "https://example.org",
+                "SMTP_SECURITY": "none",
+            },
+            "smtp_security",
         ),
     ],
 )

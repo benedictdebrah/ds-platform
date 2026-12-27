@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Reset password{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-sm">
+    <h1 class="page-title">{{ "Check your email" if sent else "Reset your password" }}</h1>
+    {% if sent %}
+      <p role="status" class="mt-4">If an account uses this address, we have sent it a link to choose a new password. It works for one hour.</p>
+      <p class="mt-4 text-muted">Nothing after a few minutes? Look in your spam folder, or <a href="/password-reset" class="link">try again</a>.</p>
+    {% else %}
+      <p class="mt-4 text-muted">Enter the email address of your account. We will send you a link to choose a new password.</p>
+      <form action="/password-reset" method="post" class="mt-6 space-y-4">
+        {{ field("email", "Email", "email", "username") }}
+        <button type="submit" class="button w-full">Send link</button>
+      </form>
+    {% endif %}
+    <p class="mt-6 text-muted"><a href="/login" class="link">Back to login</a></p>
+  </div>
+{% endblock %}

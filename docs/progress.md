@@ -13,6 +13,8 @@
   [curriculum-publishing.md](curriculum-publishing.md).
 - **Authentication.** Registration, login, logout, GitHub login and protected routes. GitHub login is
   tested against a simulated GitHub only. See [authentication.md](authentication.md).
+- **Account email.** Password reset and email verification through any SMTP provider. Tested against a
+  simulated mail server only. See [authentication.md](authentication.md#setting-up-email).
 - **Lesson delivery.** Path, course and lesson pages, local and S3-compatible storage, an in-memory
   cache, and equations and interactive charts. S3 is tested against a simulated server only. See
   [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
@@ -45,7 +47,9 @@
 | Sign one checksum that covers every published file | A small webhook payload can authenticate a whole revision. |
 | Apply revisions during the webhook request | The publishing workflow learns the result, and no job queue is needed. |
 | Refuse cross-site requests by browser headers instead of form tokens | It covers every form and HTMX request, including login, and cannot be forgotten. |
-| Never join accounts by matching email | Registration does not verify addresses, so joining could give away an account. |
+| Never join accounts by matching email | Accounts work before their address is verified, so joining could give away an account. |
+| Verifying an email address is optional | Learners can start at once, and a mail problem locks nobody out. |
+| Send email over SMTP | Every provider supports it, so changing provider only changes settings. |
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
 | Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |
 | Run learners' code in their browser, in a restricted worker | It needs no servers, and code cannot reach accounts. |
@@ -60,8 +64,10 @@
 
 ## Known issues
 
-- Login attempts are not limited, and there is no email verification or password reset. See
+- Login attempts are not limited by the application. See
   [authentication.md](authentication.md#before-a-public-launch).
+- An email that cannot be sent is logged but not retried. The learner can ask for another.
+- A verified email address cannot be changed by the learner.
 - Learners can make a submission private but not delete it, and shared links are not moderated.
 - Code that learners write in a lesson is lost when they leave the page.
 - Submitting a project needs JavaScript. Marking lessons complete does not.

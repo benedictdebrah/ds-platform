@@ -4,7 +4,7 @@ import hmac
 import logging
 from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends, Form, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, Response, status
 from fastapi.responses import RedirectResponse
 from itsdangerous import BadData, URLSafeTimedSerializer
 from pydantic import BaseModel, ValidationError
@@ -22,6 +22,7 @@ from app.core.database import SessionDep
 from app.core.security import new_token
 from app.core.templating import render
 from app.models import User
+from app.routers.email_links import OptionalMailerDep, queue_verification
 from app.schemas.auth import FIELD_MESSAGES, Registration
 from app.schemas.forms import field_errors
 from app.services import accounts
@@ -123,8 +124,11 @@ async def show_registration(
 @router.post("/register")
 async def register(
     request: Request,
+    tasks: BackgroundTasks,
     session: SessionDep,
     cookies: CookiesDep,
+    mailer: OptionalMailerDep,
+    settings: SettingsDep,
     email: FormText = "",
     username: FormText = "",
     password: FormText = "",
@@ -145,16 +149,18 @@ async def register(
     except accounts.AccountConflictError as conflict:
         errors = {conflict.field: CONFLICT_MESSAGES[conflict.field]}
         return register_page(request, errors, status.HTTP_409_CONFLICT, **values)
+    if mailer is not None:
+        await queue_verification(session, tasks, mailer, settings.origin, user)
     return await log_in(request, session, cookies, user, next)
 
 
 @router.get("/login")
 async def show_login(
-    request: Request, user: OptionalUserDep, next: str = DEFAULT_DESTINATION
+    request: Request, user: OptionalUserDep, next: str = DEFAULT_DESTINATION, reset: str = ""
 ) -> Response:
     if user is not None:
         return redirect(safe_destination(next))
-    return login_page(request, next=safe_destination(next))
+    return login_page(request, next=safe_destination(next), reset=reset)
 
 
 @router.post("/login")

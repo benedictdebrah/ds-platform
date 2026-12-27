@@ -13,6 +13,9 @@ FIELD_MESSAGES = {
 }
 
 
+Password = Annotated[str, StringConstraints(min_length=10, max_length=128)]
+
+
 class Registration(BaseModel):
     model_config = ConfigDict(hide_input_in_errors=True)
 
@@ -26,4 +29,14 @@ class Registration(BaseModel):
             pattern=r"^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*$",
         ),
     ]
-    password: Annotated[str, StringConstraints(min_length=10, max_length=128)]
+    password: Password
+
+
+class NewPassword(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    password: Password
+
+
+class NewEmail(BaseModel):
+    email: EmailStr

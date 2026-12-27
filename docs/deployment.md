@@ -38,7 +38,8 @@ Do not use `docker-compose.yml` in production. It reloads code and is set up for
 
 - Provide HTTPS, redirect plain HTTP to it, and add a `Strict-Transport-Security` header.
 - Serve the site at exactly the address in `APP_URL`. Forms are refused at any other address.
-- Limit how often one address can request `/login` and `/register`. The application does not.
+- Limit how often one address can send forms to `/login`, `/register`, `/password-reset`,
+  `/password-reset/new` and `/account/email`. The application does not.
 - Use `/health` to decide whether to restart a container, and `/health/ready` to decide whether to send
   it visitors.
 
@@ -69,7 +70,8 @@ read lessons without them. Older revisions are never deleted, and can be removed
 
 ## Before inviting people
 
-- Add email verification and password reset. Until then, forgotten passwords cannot be recovered.
+- [Set up email](authentication.md#setting-up-email). Without it, forgotten passwords cannot be
+  recovered.
 - Decide how to handle shared project links, which nobody checks.
 - Publish a privacy notice. The application stores email addresses, usernames, progress and projects.
   Accounts can only be deleted in the database, which also removes the learner's data.

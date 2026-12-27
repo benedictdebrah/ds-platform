@@ -4,7 +4,15 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Self
 
-from pydantic import AnyHttpUrl, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
+from pydantic import (
+    AnyHttpUrl,
+    EmailStr,
+    PostgresDsn,
+    RedisDsn,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MIN_PRODUCTION_SECRET_LENGTH = 32
@@ -14,6 +22,12 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
     PRODUCTION = "production"
+
+
+class SmtpSecurity(StrEnum):
+    STARTTLS = "starttls"
+    TLS = "tls"
+    NONE = "none"
 
 
 class Settings(BaseSettings):
@@ -32,6 +46,14 @@ class Settings(BaseSettings):
 
     github_client_id: str | None = None
     github_client_secret: SecretStr | None = None
+
+    # Without these, password reset and email verification are hidden.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_security: SmtpSecurity = SmtpSecurity.STARTTLS
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    email_from: EmailStr | None = None
 
     # The only repository whose signed publishing notices are accepted.
     curriculum_repository: str | None = None
@@ -73,6 +95,8 @@ class Settings(BaseSettings):
         groups = (
             ("github_client_id", "github_client_secret"),
             ("curriculum_repository", "webhook_secret"),
+            ("smtp_host", "email_from"),
+            ("smtp_username", "smtp_password"),
             (
                 "storage_endpoint_url",
                 "storage_access_key_id",
@@ -98,4 +122,6 @@ class Settings(BaseSettings):
                 )
         if self.app_url.scheme != "https":
             raise ValueError("app_url must use https in production")
+        if self.smtp_security is SmtpSecurity.NONE:
+            raise ValueError("smtp_security cannot be none in production")
         return self

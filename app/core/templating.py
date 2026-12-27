@@ -32,7 +32,12 @@ def render(
     return _templates.TemplateResponse(
         request,
         template,
-        {"user": user, "status_code": status_code, **context},
+        {
+            "user": user,
+            "status_code": status_code,
+            "email_enabled": request.app.state.mailer is not None,
+            **context,
+        },
         status_code=status_code,
         headers={"Cache-Control": "no-store"},
     )

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Confirm your email{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-sm">
+    {% if failed %}
+      <h1 class="page-title">This link does not work</h1>
+      <p class="mt-4">It may have expired, or belong to another account. You are logged in as {{ user.username }}. You can send a new link from <a href="/account" class="link">your account</a>.</p>
+    {% elif user.email_verified_at %}
+      <h1 class="page-title">Your email is confirmed</h1>
+      <p class="mt-4"><a href="/dashboard" class="link">Go to your dashboard</a></p>
+    {% else %}
+      <h1 class="page-title">Confirm your email</h1>
+      <p class="mt-4 break-words">Is {{ user.email }} your address?</p>
+      <form action="/verify-email" method="post" class="mt-6">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit" class="button w-full">Yes, confirm it</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% macro field(name, label, type, autocomplete, hint="", value="", error="") %}
+  <div>
+    <label for="{{ name }}" class="font-medium">{{ label }}</label>
+    {% if hint %}<p id="{{ name }}-hint" class="text-sm text-muted">{{ hint }}</p>{% endif %}
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" required class="input"
+      {%- if type != "password" %} value="{{ value }}"{% endif %}
+      {%- if error %} aria-invalid="true" aria-describedby="{{ name }}-error"
+      {%- elif hint %} aria-describedby="{{ name }}-hint"{% endif %}>
+    {% if error %}<p id="{{ name }}-error" role="alert" class="mt-1 text-sm text-red-800">{{ error }}</p>{% endif %}
+  </div>
+{% endmacro %}
