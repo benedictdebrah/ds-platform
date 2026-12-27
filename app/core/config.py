@@ -1,6 +1,7 @@
 """Application settings, read from environment variables and an optional .env file."""
 
 from enum import StrEnum
+from pathlib import Path
 from typing import Self
 
 from pydantic import AnyHttpUrl, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
@@ -32,7 +33,11 @@ class Settings(BaseSettings):
     github_client_id: str | None = None
     github_client_secret: SecretStr | None = None
 
+    # The only repository whose signed publishing notices are accepted.
+    curriculum_repository: str | None = None
     webhook_secret: SecretStr | None = None
+
+    content_dir: Path = Path("var/content")
 
     storage_endpoint_url: AnyHttpUrl | None = None
     storage_access_key_id: str | None = None
@@ -56,6 +61,7 @@ class Settings(BaseSettings):
     def require_complete_groups(self) -> Self:
         groups = (
             ("github_client_id", "github_client_secret"),
+            ("curriculum_repository", "webhook_secret"),
             (
                 "storage_endpoint_url",
                 "storage_access_key_id",
@@ -73,10 +79,12 @@ class Settings(BaseSettings):
     def require_safe_production_values(self) -> Self:
         if not self.is_production:
             return self
-        if len(self.secret_key.get_secret_value()) < MIN_PRODUCTION_SECRET_LENGTH:
-            raise ValueError(
-                f"secret_key needs at least {MIN_PRODUCTION_SECRET_LENGTH} characters in production"
-            )
+        for name in ("secret_key", "webhook_secret"):
+            secret: SecretStr | None = getattr(self, name)
+            if secret is not None and len(secret.get_secret_value()) < MIN_PRODUCTION_SECRET_LENGTH:
+                raise ValueError(
+                    f"{name} needs at least {MIN_PRODUCTION_SECRET_LENGTH} characters in production"
+                )
         if self.app_url.scheme != "https":
             raise ValueError("app_url must use https in production")
         return self
