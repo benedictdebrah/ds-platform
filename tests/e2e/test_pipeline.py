@@ -33,6 +33,12 @@ MEAN = "/lessons/mean-and-median"
 PROJECT = "/lessons/project-summarize-a-dataset"
 PYTHON = "/lessons/python-values-and-variables"
 DONE = {"completed": "true"}
+LESSONS = {
+    "python-values-and-variables",
+    "mean-and-median",
+    "measures-of-spread",
+    "project-summarize-a-dataset",
+}
 
 
 @pytest.fixture
@@ -87,6 +93,7 @@ def test_lessons_reach_learners_and_progress_is_kept(
     url = f"http://127.0.0.1:{port}"
     publishing = storage | {"PLATFORM_URL": url, "WEBHOOK_SECRET": WEBHOOK_SECRET}
     curriculum = Curriculum(curriculum_source, tmp_path / "curriculum", publishing)
+    curriculum.keep_lessons(LESSONS)
 
     with temporary_database() as database_url:
         apply_migrations(database_url)
@@ -125,7 +132,7 @@ def publish_first_revision(curriculum: Curriculum, visitor: httpx2.Client) -> No
     assert repeated.returncode == 0, repeated.stdout
     assert "already shows this revision" in repeated.stdout
 
-    # Every lesson in the manifest is online, with everything it refers to.
+    # Every remaining lesson is online, with everything it refers to.
     for path in curriculum.read_manifest()["paths"]:
         for course in path["courses"]:
             course_page = page(visitor, f"/paths/{path['slug']}/{course['slug']}")
@@ -182,7 +189,7 @@ def learn(ada: httpx2.Client, grace: httpx2.Client) -> None:
 def publish_changes(curriculum: Curriculum, ada: httpx2.Client, grace: httpx2.Client) -> None:
     """Rewrite and move a completed lesson, and remove another."""
     manifest = curriculum.read_manifest()
-    statistics, python = manifest["paths"][0]["courses"]
+    python, statistics = manifest["paths"][0]["courses"]
     lessons = statistics["sections"][0]["lessons"]
     lessons[0]["title"] = "Two Kinds of Average"
     statistics["sections"].append(

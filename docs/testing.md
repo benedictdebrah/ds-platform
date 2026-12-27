@@ -25,7 +25,7 @@ The Compose account has it. Your development data is not touched.
 
 **The end-to-end test** runs the commands of the curriculum's publishing workflow, then follows two
 learners through the lessons. Also set `CURRICULUM_DIR` to a copy of `ds-curriculum`, then run
-`uv run pytest tests/e2e`. It renders every lesson twice, so it takes several minutes. Without
+`uv run pytest tests/e2e`. It uses four of the lessons, but still takes several minutes. Without
 `CURRICULUM_DIR`, it is skipped.
 
 ## Write them
@@ -35,5 +35,6 @@ learners through the lessons. Also set `CURRICULUM_DIR` to a copy of `ds-curricu
   `site.log_in_as("ada")` creates an account and logs in.
 - `sample_manifest()` returns a small curriculum that a test can change.
 
-GitHub and S3 are simulated, so no test needs an outside service. Changes to `app/frontend/lesson.js`
-have no automated tests: check equations, charts, moving between lessons and forms in a browser.
+GitHub and S3 are simulated, so no test needs an outside service. The scripts in `app/frontend`
+have no automated tests: check equations, charts, running code, moving between lessons and forms in a
+browser.

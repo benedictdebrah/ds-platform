@@ -24,6 +24,7 @@ WORKFLOW = ".github/workflows/publish-curriculum.yml"
 # The curriculum's own tests, which do not need to run again here.
 SKIPPED_STEPS = {"Check and test the tools"}
 NOT_COPIED = shutil.ignore_patterns(".venv", ".git", "_build", ".quarto", ".env", ".*_cache")
+LINK_TO_LESSON = re.compile(r"\]\(([^)#:]+\.qmd)\)")
 EXPRESSION = re.compile(r"\$\{\{ (?:vars|secrets)\.(\w+) \}\}")
 
 
@@ -83,6 +84,38 @@ class Curriculum:
             (self.folder / MANIFEST).read_text(encoding="utf-8")
         )
         return manifest
+
+    def keep_lessons(self, keys: set[str]) -> None:
+        """Remove all other lessons, because rendering the whole curriculum takes long."""
+        manifest = self.read_manifest()
+        for path in manifest["paths"]:
+            for course in path["courses"]:
+                for section in course["sections"]:
+                    section["lessons"] = [
+                        lesson for lesson in section["lessons"] if lesson["key"] in keys
+                    ]
+                course["sections"] = [part for part in course["sections"] if part["lessons"]]
+            path["courses"] = [course for course in path["courses"] if course["sections"]]
+        self.write_manifest(manifest)
+
+        kept = {
+            (self.folder / lesson["source"]).resolve()
+            for path in manifest["paths"]
+            for course in path["courses"]
+            for section in course["sections"]
+            for lesson in section["lessons"]
+        }
+        for file in (self.folder / "paths").rglob("*.qmd"):
+            if file.resolve() not in kept:
+                file.unlink()
+        for file in kept:
+
+            def replace(match: re.Match[str], folder: Path = file.parent) -> str:
+                exists = (folder / match[1]).resolve() in kept
+                return match[0] if exists else "](https://example.org/)"
+
+            text = file.read_text(encoding="utf-8")
+            file.write_text(LINK_TO_LESSON.sub(replace, text), encoding="utf-8")
 
     def write_manifest(self, manifest: dict[str, Any]) -> None:
         text = yaml.safe_dump(manifest, sort_keys=False)
