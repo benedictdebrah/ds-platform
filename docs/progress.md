@@ -21,11 +21,13 @@
 - **Curriculum repository.** `ds-curriculum` holds four lessons in Python, build and publishing
   tools, and a GitHub Actions workflow. Lesson pages link to their source on GitHub. Publishing is
   tested locally, not on GitHub yet.
+- **End-to-end checks.** One test covers everything from a lesson's source file to saved progress,
+  including later changes and failed publications. GitHub itself is not covered, and storage is
+  simulated.
 
 ## Next
 
-1. End-to-end checks
-2. Full documentation
+1. Full documentation
 
 ## Decisions
 

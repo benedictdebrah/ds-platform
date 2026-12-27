@@ -57,6 +57,10 @@ it starts. Set `TEST_DATABASE_URL` to the same value as `DATABASE_URL`, but endi
 Schema tests create temporary databases on that server and drop them afterwards, so the account
 needs permission to create databases. The Compose account has it.
 
+The end-to-end test in `tests/e2e` runs the commands of the curriculum's publishing workflow, then
+follows a learner through the lessons. It needs Quarto and a copy of `ds-curriculum`, and takes a few
+minutes. Set `CURRICULUM_DIR` to that copy as well, then run `uv run pytest tests/e2e`.
+
 ## License
 
 [MIT](LICENSE)
