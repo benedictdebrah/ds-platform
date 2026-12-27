@@ -14,7 +14,7 @@ from app.core.csrf import CrossSiteRequestMiddleware
 from app.core.database import Database
 from app.core.headers import RevalidatedStaticFiles, SecurityHeadersMiddleware
 from app.core.templating import render
-from app.routers import auth, curriculum, health, webhooks
+from app.routers import auth, curriculum, health, progress, webhooks
 from app.services.content_loader import ContentLoader
 from app.services.github import create_github
 from app.services.storage import create_storage
@@ -56,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(curriculum.router)
     app.include_router(health.router)
+    app.include_router(progress.router)
     app.include_router(webhooks.router)
     if not (app_settings.static_dir / "app.css").is_file():
         logger.warning("Styles are missing. Run: python scripts/build_assets.py")

@@ -1,0 +1,10 @@
+{% macro progress_bar(progress, label) %}
+  <div class="flex items-center gap-3">
+    <progress value="{{ progress.completed }}" max="{{ progress.total or 1 }}" aria-label="{{ label }}" class="progress"></progress>
+    <span class="shrink-0 text-sm text-muted tabular-nums">{{ progress.completed }} of {{ progress.total }}</span>
+  </div>
+{% endmacro %}
+
+{% macro completed_mark() -%}
+  <span class="text-accent"><span aria-hidden="true">✓</span><span class="sr-only">Completed</span></span>
+{%- endmacro %}

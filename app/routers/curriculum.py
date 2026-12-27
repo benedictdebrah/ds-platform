@@ -11,7 +11,7 @@ from app.core.auth import OptionalUserDep
 from app.core.database import SessionDep
 from app.core.templating import render
 from app.schemas.manifest import SEGMENT
-from app.services import curriculum
+from app.services import curriculum, progress
 from app.services.content_loader import ContentUnavailableError, LoaderDep, load_lesson
 from app.services.storage import ContentNotFoundError
 
@@ -51,7 +51,14 @@ async def show_path(
     path = await curriculum.find_path(session, slug)
     if path is None:
         raise NOT_FOUND
-    return render(request, "curriculum/path.html", user, path=path)
+    completed = await progress.completed_lessons(session, user) if user else set()
+    return render(
+        request,
+        "curriculum/path.html",
+        user,
+        path=path,
+        progress=progress.measure_path(path, completed) if user else None,
+    )
 
 
 @router.get("/paths/{path_slug}/{slug}")
@@ -61,7 +68,8 @@ async def show_course(
     course = await curriculum.find_course(session, path_slug, slug)
     if course is None:
         raise NOT_FOUND
-    return render(request, "curriculum/course.html", user, course=course)
+    context = await progress.course_context(session, user, course)
+    return render(request, "curriculum/course.html", user, course=course, **context)
 
 
 @router.get("/lessons/{slug}")
@@ -71,6 +79,12 @@ async def show_lesson(
     view = await curriculum.find_lesson(session, slug)
     if view is None:
         raise NOT_FOUND
+    context = await progress.course_context(session, user, view.course)
+    submission = (
+        await progress.find_submission(session, user, view.lesson)
+        if user and view.lesson.is_project
+        else None
+    )
     # Storage can be slow, so the database connection is returned first.
     await session.close()
     content = await load_lesson(loader, view.lesson.rendered_html_url, view.lesson.content_checksum)
@@ -83,6 +97,8 @@ async def show_lesson(
         ),
         view=view,
         content=content,
+        submission=submission,
+        **context,
     )
 
 

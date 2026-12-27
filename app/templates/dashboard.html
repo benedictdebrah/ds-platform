@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "partials/progress.html" import completed_mark, progress_bar %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <h1 class="page-title">Dashboard</h1>
+  {% if started %}
+    <section aria-labelledby="learning" class="mt-8">
+      <h2 id="learning" class="text-xl font-semibold tracking-tight">Your learning paths</h2>
+      {% for item in started %}
+        <article class="mt-4 rounded-lg border border-line p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <h3 class="text-lg font-semibold"><a href="/paths/{{ item.path.slug }}" class="hover:text-accent">{{ item.path.title }}</a></h3>
+            <p class="text-2xl font-semibold text-accent tabular-nums">{{ item.overall.percent }}%</p>
+          </div>
+          <div class="mt-2">{{ progress_bar(item.overall, item.path.title ~ " progress") }}</div>
+          {% if item.next_lesson %}
+            <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a href="/lessons/{{ item.next_lesson.slug }}" class="button">Continue</a>
+              <span class="text-muted">Next: {{ item.next_lesson.title }}</span>
+            </p>
+          {% else %}
+            <p class="mt-5 font-medium text-accent">You have finished every lesson in this path.</p>
+          {% endif %}
+          <ul class="mt-5 divide-y divide-line border-t border-line">
+            {% for course in item.path.courses if item.courses[course.id].total %}
+              <li class="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-2">
+                <span>
+                  <a href="/paths/{{ item.path.slug }}/{{ course.slug }}" class="font-medium hover:text-accent">{{ course.title }}</a>
+                  {% if item.courses[course.id].is_complete %}{{ completed_mark() }}{% endif %}
+                </span>
+                {{ progress_bar(item.courses[course.id], course.title ~ " progress") }}
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if others %}
+    <section aria-labelledby="start" class="mt-10">
+      <h2 id="start" class="text-xl font-semibold tracking-tight">{{ "Start another path" if started else "Choose a path to start" }}</h2>
+      <ul class="mt-3 divide-y divide-line border-y border-line">
+        {% for item in others %}
+          <li class="flex flex-wrap items-center justify-between gap-4 py-4">
+            <div>
+              <a href="/paths/{{ item.path.slug }}" class="font-medium hover:text-accent">{{ item.path.title }}</a>
+              {% if item.path.description %}<p class="max-w-prose text-sm text-muted">{{ item.path.description }}</p>{% endif %}
+            </div>
+            {% if item.next_lesson %}<a href="/lessons/{{ item.next_lesson.slug }}" class="link">Start<span class="sr-only"> {{ item.path.title }}</span></a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if submissions %}
+    <section aria-labelledby="projects" class="mt-10">
+      <h2 id="projects" class="text-xl font-semibold tracking-tight">Your projects</h2>
+      <ul class="mt-3 divide-y divide-line border-y border-line">
+        {% for submission in submissions %}
+          <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+            {% if submission.lesson.archived_at %}
+              <span class="font-medium">{{ submission.lesson.title }} <span class="text-sm font-normal text-muted">(retired)</span></span>
+            {% else %}
+              <a href="/lessons/{{ submission.lesson.slug }}" class="font-medium hover:text-accent">{{ submission.lesson.title }}</a>
+            {% endif %}
+            <span class="flex flex-wrap gap-x-4 text-sm">
+              <a href="{{ submission.repo_url }}" class="link" rel="noopener nofollow">Repository<span class="sr-only"> for {{ submission.lesson.title }}</span></a>
+              <span class="text-muted">{{ "Shared" if submission.is_public else "Private" }}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

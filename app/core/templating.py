@@ -11,6 +11,12 @@ from app.models import User
 _templates = Jinja2Templates(directory=Path(__file__).parents[1] / "templates")
 
 
+def is_partial(request: Request) -> bool:
+    """Whether HTMX wants only the part of the page that changed."""
+    headers = request.headers
+    return headers.get("hx-request") == "true" and headers.get("hx-boosted") != "true"
+
+
 def render(
     request: Request,
     template: str,

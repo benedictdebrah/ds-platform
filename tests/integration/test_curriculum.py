@@ -1,46 +1,12 @@
-from collections.abc import AsyncIterator
-from pathlib import Path
-from typing import Any
-
-import httpx2
 import pytest
 
-from app.core.database import Database
-from app.services.storage import LocalStorage
-from app.services.sync_service import synchronize
-from tests.conftest import ClientFactory
-from tests.publishing import publish, sample_manifest
+from tests.integration.site import Site
+from tests.publishing import sample_manifest
 
 pytestmark = pytest.mark.integration
 
-BROWSER = {"Accept": "text/html"}
 MEAN = "/lessons/mean-and-median"
 SECTION_FOLDER = "paths/foundations/statistics/section-01"
-
-
-class Site:
-    def __init__(self, client: httpx2.AsyncClient, database: Database, root: Path) -> None:
-        self.client = client
-        self.database = database
-        self.root = root
-
-    async def publish(self, manifest: dict[str, Any], sequence: int = 1, **options: Any) -> Path:
-        """Publish a revision and return its folder."""
-        notice = publish(self.root, manifest, sequence, **options)
-        async for session in self.database.session():
-            await synchronize(session, LocalStorage(self.root), notice)
-        return self.root / "revisions" / notice.revision
-
-    async def get(self, url: str, **headers: str) -> httpx2.Response:
-        return await self.client.get(url, headers=BROWSER | headers)
-
-
-@pytest.fixture
-async def site(
-    client_for: ClientFactory, migrated_database_url: str, database: Database, tmp_path: Path
-) -> AsyncIterator[Site]:
-    async with client_for(migrated_database_url, content_dir=tmp_path) as client:
-        yield Site(client, database, tmp_path)
 
 
 async def test_empty_site_has_a_home_page(site: Site) -> None:
@@ -83,11 +49,7 @@ async def test_lesson_page_has_its_context(site: Site) -> None:
 
 async def test_logged_in_learners_see_their_account_on_lessons(site: Site) -> None:
     await site.publish(sample_manifest())
-    form = {"email": "ada@example.org", "username": "ada", "password": "a long password"}
-    registered = await site.client.post(
-        "/register", data=form, headers={"Sec-Fetch-Site": "same-origin"}
-    )
-    assert registered.status_code == 303
+    await site.log_in_as("ada")
 
     response = await site.get(MEAN)
 

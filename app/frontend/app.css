@@ -50,6 +50,18 @@
     @apply rounded bg-project-soft px-2 py-0.5 text-sm font-medium text-project;
   }
 
+  .progress {
+    @apply h-2 w-full appearance-none overflow-hidden rounded-full bg-line;
+
+    &::-webkit-progress-bar { @apply bg-line; }
+    &::-webkit-progress-value { @apply rounded-full bg-accent; }
+    &::-moz-progress-bar { @apply rounded-full bg-accent; }
+  }
+
+  .dialog {
+    @apply m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg p-6 shadow-xl backdrop:bg-ink/50;
+  }
+
   .outline-link {
     @apply -ml-px block border-l-2 border-transparent py-1 pl-3 text-sm text-muted hover:text-ink;
 

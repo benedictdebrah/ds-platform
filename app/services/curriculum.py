@@ -25,13 +25,16 @@ class LessonView:
     total: int
 
 
-async def list_paths(session: AsyncSession) -> Sequence[Path]:
+async def list_paths(session: AsyncSession, *, with_lessons: bool = False) -> Sequence[Path]:
     """Return every path with its courses, starting with the default one."""
+    courses = selectinload(ACTIVE_COURSES)
+    if with_lessons:
+        courses = courses.selectinload(ACTIVE_SECTIONS).selectinload(ACTIVE_LESSONS)
     paths = await session.scalars(
         select(Path)
         .where(Path.archived_at.is_(None))
         .order_by(Path.is_default.desc(), Path.position)
-        .options(selectinload(ACTIVE_COURSES))
+        .options(courses)
     )
     return paths.all()
 

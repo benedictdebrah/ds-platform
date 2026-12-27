@@ -1,4 +1,4 @@
-// Draws the equations and charts in lessons, and keeps lesson navigation accessible.
+// Draws the equations and charts in lessons, and supports navigation, dialogs and forms.
 // Lessons contain data only: their equations are LaTeX text and their charts are JSON.
 
 const KATEX_URL = "/static/vendor/katex/katex.min.js";
@@ -74,6 +74,44 @@ document.addEventListener("htmx:beforeSwap", (event) => {
   if (!boosted || (xhr.status < 400 && serverResponse.includes('id="app-lesson"'))) return;
   event.preventDefault();
   window.location.assign(event.detail.pathInfo.finalRequestPath);
+});
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-opens], [data-closes]");
+  if (!button) return;
+  const { opens, closes } = button.dataset;
+  const dialog = document.getElementById(opens ?? closes);
+  if (opens) dialog?.showModal();
+  else dialog?.close();
+});
+
+// A form that comes back with mistakes replaces its open dialog, so the new one is opened.
+document.addEventListener("htmx:load", (event) => {
+  const dialog = event.detail.elt.querySelector("dialog[data-open]");
+  if (!dialog) return;
+  dialog.showModal();
+  dialog.querySelector("[aria-invalid]")?.focus();
+});
+
+document.addEventListener("htmx:beforeSwap", (event) => {
+  if (event.detail.xhr.status === 422) event.detail.shouldSwap = true;
+});
+
+// Say so when a change could not be saved.
+for (const name of ["htmx:responseError", "htmx:sendError", "htmx:beforeRequest"]) {
+  document.addEventListener(name, (event) => {
+    const message = event.target.querySelector?.("[data-error]");
+    const invalid = event.detail.xhr?.status === 422;
+    if (!message || invalid) return;
+    message.textContent =
+      name === "htmx:beforeRequest" ? "" : "This could not be saved. Please try again.";
+  });
+}
+
+// Saving replaces the button that was used, so focus moves to the one in its place.
+document.addEventListener("htmx:afterSettle", (event) => {
+  if (event.detail.boosted || document.activeElement !== document.body) return;
+  document.getElementById(`${event.detail.target.id}-button`)?.focus({ preventScroll: true });
 });
 
 // Without a page load, nothing else tells screen readers that the page has changed.

@@ -17,6 +17,8 @@ from sqlalchemy.pool import NullPool
 
 from app.core.database import Database
 from app.models import Base
+from tests.conftest import ClientFactory
+from tests.integration.site import Site
 
 PROJECT_ROOT = Path(__file__).parents[2]
 
@@ -86,3 +88,11 @@ async def database(migrated_database_url: str) -> AsyncIterator[Database]:
             await session.execute(table.delete())
         await session.commit()
     await database.dispose()
+
+
+@pytest.fixture
+async def site(
+    client_for: ClientFactory, migrated_database_url: str, database: Database, tmp_path: Path
+) -> AsyncIterator[Site]:
+    async with client_for(migrated_database_url, content_dir=tmp_path) as client:
+        yield Site(client, database, tmp_path)

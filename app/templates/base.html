@@ -18,6 +18,7 @@
         <a href="/" class="mr-auto font-semibold tracking-tight">Free Data Science</a>
         {% block account_links %}
           {% if user %}
+            <a href="/dashboard" class="link">Dashboard</a>
             <a href="/account" class="link">{{ user.username }}</a>
             <form action="/logout" method="post"><button type="submit" class="link">Log out</button></form>
           {% else %}

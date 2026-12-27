@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% from "partials/breadcrumbs.html" import breadcrumbs, duration %}
+{% from "partials/progress.html" import completed_mark, progress_bar %}
 {% block title %}{{ course.title }}{% endblock %}
 {% block content %}
   {{ breadcrumbs([("Learning paths", "/"), (course.path.title, "/paths/" ~ course.path.slug)]) }}
   <h1 class="page-title mt-3">{{ course.title }}</h1>
   {% if course.description %}<p class="mt-3 max-w-prose text-lg text-muted">{{ course.description }}</p>{% endif %}
+  {% if course_progress %}<div class="mt-5 max-w-md">{{ progress_bar(course_progress, "Course progress") }}</div>{% endif %}
   {% for section in course.sections if section.lessons %}
     <section class="mt-10">
       <h2 class="text-xl font-semibold tracking-tight">{{ section.title }}</h2>
@@ -12,6 +14,7 @@
         {% for lesson in section.lessons %}
           <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
             <a href="/lessons/{{ lesson.slug }}" class="font-medium hover:text-accent">{{ lesson.title }}</a>
+            {% if lesson.id in completed %}{{ completed_mark() }}{% endif %}
             {% if lesson.is_project %}<span class="tag">Project</span>{% endif %}
             {% if lesson.estimated_minutes %}
               <span class="ml-auto text-sm text-muted tabular-nums">{{ duration(lesson.estimated_minutes) }}</span>

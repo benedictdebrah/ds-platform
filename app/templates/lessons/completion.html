@@ -1,0 +1,5 @@
+{% from "lessons/_controls.html" import completion, outline %}
+{{ completion(view, completed, user) }}
+{% for id in ("app-outline", "app-outline-small") %}
+  {{ outline(id, view, completed, course_progress, replaces=true) }}
+{% endfor %}

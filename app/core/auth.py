@@ -1,7 +1,7 @@
 """Session cookies and the dependencies that identify the current user."""
 
 from typing import Annotated, cast
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import Depends, Request, Response, status
 from fastapi.responses import PlainTextResponse, RedirectResponse
@@ -11,7 +11,7 @@ from app.core.database import SessionDep
 from app.models import User
 from app.services.accounts import SESSION_LIFETIME, find_session_user
 
-DEFAULT_DESTINATION = "/"
+DEFAULT_DESTINATION = "/dashboard"
 
 
 def get_settings(request: Request) -> Settings:
@@ -94,17 +94,22 @@ def handle_login_required(request: Request, _: Exception) -> Response:
     """Send people to the login page, and refuse other requests."""
     if request.headers.get("hx-request") == "true":
         # HTMX follows this header by loading the whole login page.
+        page = urlsplit(request.headers.get("hx-current-url", "")).path
         return PlainTextResponse(
-            "Login required", status.HTTP_401_UNAUTHORIZED, headers={"HX-Redirect": "/login"}
+            "Login required",
+            status.HTTP_401_UNAUTHORIZED,
+            headers={"HX-Redirect": _login_url(page or DEFAULT_DESTINATION)},
         )
     if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
         destination = request.url.path
         if request.url.query:
             destination += f"?{request.url.query}"
-        return RedirectResponse(
-            f"/login?{urlencode({'next': destination})}", status.HTTP_303_SEE_OTHER
-        )
+        return RedirectResponse(_login_url(destination), status.HTTP_303_SEE_OTHER)
     return PlainTextResponse("Login required", status.HTTP_401_UNAUTHORIZED)
+
+
+def _login_url(destination: str) -> str:
+    return f"/login?{urlencode({'next': destination})}"
 
 
 def safe_destination(destination: str) -> str:

@@ -1,0 +1,101 @@
+{# Parts of the lesson page that change without reloading it. #}
+{% from "partials/progress.html" import completed_mark, progress_bar %}
+
+{# Links between lessons replace only the lesson. The address bar and page title still change. #}
+{% set boost %}hx-boost="true" hx-target="#app-lesson" hx-select="#app-lesson" hx-swap="outerHTML show:window:top"{% endset %}
+
+{% macro outline(id, view, completed, course_progress, replaces=false) %}
+  <nav id="{{ id }}" aria-label="Course" {{ boost }}{% if replaces %} hx-swap-oob="true"{% endif %}>
+    {% if course_progress %}{{ progress_bar(course_progress, "Course progress") }}{% endif %}
+    {% for section in view.course.sections if section.lessons %}
+      <p class="mt-4 text-sm font-semibold first:mt-0">{{ section.title }}</p>
+      <ol class="mt-1 border-l border-line">
+        {% for item in section.lessons %}
+          <li>
+            <a href="/lessons/{{ item.slug }}" class="outline-link"{% if item.id == view.lesson.id %} aria-current="page"{% endif %}>{{ item.title }}{% if item.id in completed %} {{ completed_mark() }}{% endif %}</a>
+          </li>
+        {% endfor %}
+      </ol>
+    {% endfor %}
+  </nav>
+{% endmacro %}
+
+{% macro completion(view, completed, user) %}
+  {% set url = "/lessons/" ~ view.lesson.slug %}
+  <div id="app-completion" class="mt-12">
+    {% if user %}
+      {% set is_complete = view.lesson.id in completed %}
+      <form action="{{ url }}/completion" method="post" class="flex flex-wrap items-center gap-4"
+            hx-post="{{ url }}/completion" hx-target="#app-completion" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <input type="hidden" name="completed" value="{{ "false" if is_complete else "true" }}">
+        {% if is_complete %}
+          <p class="font-medium text-accent"><span aria-hidden="true">✓</span> Lesson completed</p>
+          <button type="submit" id="app-completion-button" class="link">Undo</button>
+        {% else %}
+          <button type="submit" id="app-completion-button" class="button">Mark complete</button>
+        {% endif %}
+        <p data-error role="alert" class="text-sm text-red-800"></p>
+      </form>
+    {% else %}
+      <p class="text-muted"><a href="/login?next={{ url | urlencode }}" class="link">Log in</a> to save your progress.</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro submission_panel(view, submission, user, values=none, errors={}) %}
+  {% set url = "/lessons/" ~ view.lesson.slug %}
+  <section id="app-submission" aria-labelledby="app-submission-title" class="mt-12 rounded-lg border border-line p-5">
+    <h2 id="app-submission-title" class="text-lg font-semibold">Your solution</h2>
+    {% if not user %}
+      <p class="mt-1 text-muted"><a href="/login?next={{ url | urlencode }}" class="link">Log in</a> to submit your project.</p>
+    {% else %}
+      {% if submission %}
+        <p class="mt-1 text-muted">
+          <a href="{{ submission.repo_url }}" class="link break-all" rel="noopener nofollow">{{ submission.repo_url | replace("https://", "") }}</a><br>
+          {% if submission.notebook_or_demo_url %}
+            <a href="{{ submission.notebook_or_demo_url }}" class="link" rel="noopener nofollow">Notebook or demo</a><br>
+          {% endif %}
+          {{ "Shared with everyone." if submission.is_public else "Only you can see this." }}
+        </p>
+      {% else %}
+        <p class="mt-1 text-muted">When your project is on GitHub, add its link here.</p>
+      {% endif %}
+      <button type="button" id="app-submission-button" data-opens="app-submission-dialog" class="{{ "link mt-3" if submission else "button mt-4" }}">
+        {{ "Edit solution" if submission else "Submit solution" }}
+      </button>
+      {% set values = values or {
+        "repo_url": submission.repo_url if submission else "",
+        "notebook_or_demo_url": (submission.notebook_or_demo_url or "") if submission else "",
+        "is_public": submission.is_public if submission else false,
+      } %}
+      <dialog id="app-submission-dialog" aria-labelledby="app-dialog-title" class="dialog"{% if errors %} data-open{% endif %}>
+        <form action="{{ url }}/submission" method="post" class="space-y-4" novalidate
+              hx-post="{{ url }}/submission" hx-target="#app-submission" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+          <h2 id="app-dialog-title" class="text-xl font-semibold">{{ "Edit solution" if submission else "Submit solution" }}</h2>
+          {{ url_field("repo_url", "GitHub repository", "https://github.com/you/project", values, errors, true) }}
+          {{ url_field("notebook_or_demo_url", "Notebook or demo (optional)", "https://", values, errors) }}
+          <label class="flex items-start gap-3">
+            <input type="checkbox" name="is_public" value="true" class="mt-1 size-4 accent-accent"{% if values.is_public %} checked{% endif %}>
+            <span>Share with everyone<span class="block text-sm text-muted">These links will be listed with your username on the project's solutions page.</span></span>
+          </label>
+          <p data-error role="alert" class="text-sm text-red-800"></p>
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="button">Save solution</button>
+            <button type="button" data-closes="app-submission-dialog" class="link">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+    {% endif %}
+    <p class="mt-3 text-sm"><a href="{{ url }}/solutions" class="link">See shared solutions</a></p>
+  </section>
+{% endmacro %}
+
+{% macro url_field(name, label, placeholder, values, errors, required=false) %}
+  <div>
+    <label for="app-{{ name }}" class="font-medium">{{ label }}</label>
+    <input id="app-{{ name }}" name="{{ name }}" type="url" value="{{ values[name] }}" placeholder="{{ placeholder }}" maxlength="2000" class="input"
+      {%- if required %} required{% endif %}
+      {%- if errors[name] %} aria-invalid="true" aria-describedby="app-{{ name }}-error"{% endif %}>
+    {% if errors[name] %}<p id="app-{{ name }}-error" class="mt-1 text-sm text-red-800">{{ errors[name] }}</p>{% endif %}
+  </div>
+{% endmacro %}
