@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · Data Science Learning Platform</title>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        {% if user %}
+          <a href="/account">{{ user.username }}</a>
+          <form action="/logout" method="post"><button type="submit">Log out</button></form>
+        {% else %}
+          <a href="/login">Log in</a>
+          <a href="/register">Create account</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

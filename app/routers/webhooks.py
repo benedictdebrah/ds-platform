@@ -1,11 +1,11 @@
 """Signed notifications from the curriculum publishing workflow."""
 
-from typing import Annotated, cast
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.auth import SettingsDep
 from app.core.database import SessionDep
 from app.core.security import verify_webhook
 from app.schemas.manifest import describe_validation_error
@@ -24,10 +24,11 @@ router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
 
 async def verified_notice(
-    request: Request, x_hub_signature_256: Annotated[str | None, Header()] = None
+    request: Request,
+    settings: SettingsDep,
+    x_hub_signature_256: Annotated[str | None, Header()] = None,
 ) -> PublicationNotice:
     """Authenticate the request before parsing any of it."""
-    settings = cast(Settings, request.app.state.settings)
     if settings.webhook_secret is None:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Curriculum publishing is not configured"
