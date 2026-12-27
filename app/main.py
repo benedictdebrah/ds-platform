@@ -67,5 +67,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(webhooks.router)
     if not (app_settings.static_dir / "app.css").is_file():
         logger.warning("Styles are missing. Run: python scripts/build_assets.py")
-    app.mount("/static", RevalidatedStaticFiles(directory=app_settings.static_dir, check_dir=False))
+    app.mount("/static", RevalidatedStaticFiles(app_settings.static_dir, app_settings.origin))
     return app

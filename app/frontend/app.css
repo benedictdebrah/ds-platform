@@ -87,6 +87,35 @@
       @apply border-0 border-l-2 border-line bg-white;
     }
 
+    /* Code that learners can change and run. */
+    pre:has(+ .cell-editor) {
+      @apply mb-0;
+    }
+
+    .cell-editor {
+      @apply mt-5 block w-full resize-y overflow-x-auto rounded-md border border-accent bg-white px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre;
+    }
+
+    .cell-toolbar {
+      @apply mt-2 mb-5 flex flex-wrap items-center gap-2 text-sm;
+    }
+
+    .cell-button {
+      @apply cursor-pointer rounded border border-line px-3 py-1 font-medium text-accent hover:bg-surface;
+    }
+
+    .cell-status {
+      @apply text-muted;
+    }
+
+    .cell-title {
+      @apply mb-0 font-semibold;
+    }
+
+    .cell-output pre.cell-error {
+      @apply border-project text-project;
+    }
+
     :not(pre) > code {
       @apply rounded bg-surface px-1 py-0.5 font-medium before:content-none after:content-none;
     }

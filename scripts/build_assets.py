@@ -11,6 +11,7 @@ import argparse
 import base64
 import hashlib
 import io
+import json
 import os
 import platform
 import shutil
@@ -18,6 +19,7 @@ import subprocess
 import tarfile
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,6 +52,9 @@ TAILWIND_BINARIES = {
         "2803583268c53f4713e89943e211081fddb186c0a4a7d07b5c342c6ae853ec95",
     ),
 }
+
+
+LOCK_FILE = "pyodide-lock.json"
 
 
 @dataclass(frozen=True)
@@ -88,7 +93,35 @@ LIBRARIES = (
         "81sbpS84i0MSyRuVakMjdi55BvivcAhQ/FaFuh4iWffprdLsXnwTy0Za/BQNaghVO7MbljlpIaswNWoU5kSokA==",
         {"plotly-strict.min.js": "plotly.min.js", "LICENSE": "LICENSE"},
     ),
+    # Python for the browser. Its lock file lists the checksums of the packages below.
+    Library(
+        "pyodide",
+        "314.0.8",
+        "74Wq1kXOC+CCEzAfxuRAO701nAcCMLjf8NrwvWpu8S41dVMXwXmLQ05dYB+F4e46AdnGo0oq7YHSVUpHsoarLQ==",
+        {
+            "pyodide.mjs": "pyodide.mjs",
+            "pyodide.asm.mjs": "pyodide.asm.mjs",
+            "pyodide.asm.wasm": "pyodide.asm.wasm",
+            "python_stdlib.zip": "python_stdlib.zip",
+            "pyodide-lock.json": LOCK_FILE,
+        },
+    ),
 )
+
+# What lessons can import, besides Python's own modules.
+PYTHON_PACKAGES = ("matplotlib", "numpy", "pandas", "plotly", "scipy")
+# Pyodide does not include Plotly, so it is added to the lock file.
+PLOTLY = {
+    "name": "plotly",
+    "version": "6.9.0",
+    "file_name": "plotly-6.9.0-py3-none-any.whl",
+    "sha256": "36bebe2f1bb13884774fe61689c329071446f6ce4a8927fb1f0d6fb24f581236",
+    "install_dir": "site",
+    "package_type": "package",
+    "imports": ["plotly"],
+    "depends": ["narwhals", "numpy", "packaging"],
+}
+PLOTLY_URL = "https://files.pythonhosted.org/packages/24/18/d8544811ab076f876c4892b3714f5b0dad335e1dc33aef826df431b8325d/"
 
 
 def download(url: str, algorithm: str, digest: bytes) -> bytes:
@@ -129,6 +162,34 @@ def install_library(library: Library) -> None:
         raise SystemExit(f"{library.name} does not contain: {', '.join(sorted(missing))}")
     # Written last, so that an interrupted installation is repeated.
     stamp.write_text(library.version)
+
+
+def install_python_packages() -> None:
+    """Add the packages that lessons use, and everything they depend on."""
+    folder = OUTPUT / "vendor" / "pyodide"
+    lock = json.loads((folder / LOCK_FILE).read_text(encoding="utf-8"))
+    packages = lock["packages"]
+    packages["plotly"] = PLOTLY
+    version = next(library.version for library in LIBRARIES if library.name == "pyodide")
+    needed = list(PYTHON_PACKAGES)
+    for name in needed:
+        needed += [other for other in packages[name]["depends"] if other not in needed]
+
+    def install(name: str) -> None:
+        file = folder / packages[name]["file_name"]
+        if file.is_file():
+            return
+        base = f"https://cdn.jsdelivr.net/pyodide/v{version}/full/"
+        url = (PLOTLY_URL if name == "plotly" else base) + file.name
+        partial = file.with_suffix(".partial")
+        partial.write_bytes(download(url, "sha256", bytes.fromhex(packages[name]["sha256"])))
+        partial.replace(file)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(install, needed))
+    # Other packages are not here, so Python should not try to load them.
+    lock["packages"] = {name: packages[name] for name in sorted(needed)}
+    (folder / LOCK_FILE).write_text(json.dumps(lock), encoding="utf-8")
 
 
 def install_tailwind() -> Path:
@@ -172,6 +233,7 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for library in LIBRARIES:
         install_library(library)
+    install_python_packages()
     tailwind = install_tailwind()
     built = fingerprint()
     if not build(tailwind) and not watch:

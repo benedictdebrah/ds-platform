@@ -56,6 +56,8 @@ Lessons are published separately and need no deployment.
 
 - Start with 1 GB of memory. Each process uses up to 64 MB for cached lessons, and up to 256 MB while
   four passwords are being checked at once.
+- Running code in a lesson downloads up to about 50 MB of static files to a learner's browser once. A
+  content delivery network in front of `/static` helps when there are many learners.
 - Several containers can run side by side. They share nothing but the database and storage.
 - Each process opens up to 15 database connections. Keep the total below your database's limit.
 

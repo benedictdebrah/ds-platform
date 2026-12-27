@@ -46,7 +46,7 @@
         </div>
       {% else %}
         {# Checked against its published checksum by the content loader. #}
-        <div class="lesson-content mt-8" {{ boost }}>{{ content | safe }}</div>
+        <div class="lesson-content mt-8" data-files="{{ files_url }}" {{ boost }}>{{ content | safe }}</div>
       {% endif %}
       {% if lesson.is_project %}{{ submission_panel(view, submission, user) }}{% endif %}
       {{ completion(view, completed, user) }}

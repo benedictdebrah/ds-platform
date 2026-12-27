@@ -179,6 +179,17 @@ async def test_unknown_pages_are_explained(site: Site) -> None:
     assert api.json() == {"detail": "Not Found"}
 
 
+async def test_lesson_code_can_find_its_data(site: Site) -> None:
+    revision = await site.publish(sample_manifest())
+    (revision / "resources").mkdir()
+    (revision / "resources" / "data.csv").write_text("a,b\n")
+
+    assert f'data-files="/content/{revision.name}/"' in (await site.get(MEAN)).text
+    response = await site.get(f"/content/{revision.name}/resources/data.csv")
+
+    assert response.text.splitlines() == ["a,b"]
+
+
 async def test_only_platform_scripts_can_run(site: Site) -> None:
     await site.publish(sample_manifest())
 

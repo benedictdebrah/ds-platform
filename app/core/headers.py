@@ -1,5 +1,7 @@
 """Security headers, and static files that browsers check for updates."""
 
+from pathlib import Path
+
 from starlette.datastructures import MutableHeaders
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
@@ -20,6 +22,24 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "frame-ancestors 'none'",
     )
 )
+
+PYTHON_WORKER = "python-worker.js"
+
+
+def python_worker_policy(origin: str) -> str:
+    """Return the rules for the worker that runs lesson code and learners' own code.
+
+    It can read static files and published lesson files, and reach nothing else. Without this, code
+    that somebody was talked into running could act on their account.
+    """
+    return "; ".join(
+        (
+            "default-src 'none'",
+            f"script-src {origin}/static/ 'wasm-unsafe-eval'",
+            f"connect-src {origin}/static/ {origin}/content/",
+        )
+    )
+
 
 # FastAPI's interactive documentation loads its scripts from another site.
 DOCUMENTATION_PATH = "/docs"
@@ -49,7 +69,13 @@ class SecurityHeadersMiddleware:
 class RevalidatedStaticFiles(StaticFiles):
     """Static files that browsers may store, but must check for a newer version before use."""
 
+    def __init__(self, directory: Path, origin: str) -> None:
+        super().__init__(directory=directory, check_dir=False)
+        self._worker_policy = python_worker_policy(origin)
+
     async def get_response(self, path: str, scope: Scope) -> Response:
         response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache"
+        if path == PYTHON_WORKER:
+            response.headers["Content-Security-Policy"] = self._worker_policy
         return response

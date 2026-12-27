@@ -18,12 +18,14 @@
   [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
 - **Learner progress.** Lesson completion, course and path progress, a dashboard, and project
   submissions that can be shared. See [learner-progress.md](learner-progress.md).
-- **Curriculum repository.** `ds-curriculum` holds four lessons in Python, build and publishing
-  tools, and a GitHub Actions workflow. Lesson pages link to their source on GitHub. Publishing is
+- **Curriculum repository.** `ds-curriculum` holds 38 lessons and 5 projects in Python, from first
+  steps to statistical inference, with build and publishing tools and a GitHub Actions workflow. Lesson pages link to their source on GitHub. Publishing is
   tested locally, not on GitHub yet.
 - **End-to-end checks.** One test covers everything from a lesson's source file to saved progress,
   including later changes and failed publications. GitHub itself is not covered, and storage is
   simulated.
+- **Runnable code.** Learners can edit and run the Python code in lessons, as in a notebook. It runs in
+  their browser. See [architecture.md](architecture.md#running-code-in-a-lesson).
 - **Documentation and review.** Guides for developers, authors and operators. The review fixed a crash
   on malformed addresses and completed the webhook's API description.
 
@@ -45,6 +47,7 @@
 | Never join accounts by matching email | Registration does not verify addresses, so joining could give away an account. |
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
 | Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |
+| Run learners' code in their browser, in a restricted worker | It needs no servers, and code cannot reach accounts. |
 | Self-hosted libraries with fixed checksums | Pages need no third-party servers, and builds need no Node.js. |
 | Cache lessons in memory without expiry | Published files never change, so a cached copy is never out of date. |
 | Requests state the wanted completion instead of switching it | Repeated clicks and retries cannot undo progress. |
@@ -58,6 +61,7 @@
 - Login attempts are not limited, and there is no email verification or password reset. See
   [authentication.md](authentication.md#before-a-public-launch).
 - Learners can make a submission private but not delete it, and shared links are not moderated.
+- Code that learners write in a lesson is lost when they leave the page.
 - Submitting a project needs JavaScript. Marking lessons complete does not.
 - Redis settings are validated but not used. Each process has its own cache.
 - Lessons are checked against their published checksums, but images and data files are not.

@@ -13,7 +13,13 @@ from app.core.templating import render
 from app.routers.parameters import Slug
 from app.schemas.manifest import SEGMENT
 from app.services import curriculum, progress
-from app.services.content_loader import ContentUnavailableError, LoaderDep, load_lesson
+from app.services.content_loader import (
+    CONTENT_URL,
+    REVISIONS_PREFIX,
+    ContentUnavailableError,
+    LoaderDep,
+    load_lesson,
+)
 from app.services.storage import ContentNotFoundError
 
 router = APIRouter(tags=["curriculum"], include_in_schema=False)
@@ -103,6 +109,7 @@ async def show_lesson(
         ),
         view=view,
         content=content,
+        files_url=_files_url(view.lesson.rendered_html_url),
         submission=submission,
         edit_url=_edit_url(settings.curriculum_repository, view.lesson.github_path),
         **context,
@@ -112,6 +119,14 @@ async def show_lesson(
 def _edit_url(repository: str | None, source: str) -> str | None:
     """Return GitHub's editor for a lesson. It offers visitors a copy to work in."""
     return f"https://github.com/{repository}/edit/main/{source}" if repository else None
+
+
+def _files_url(location: str | None) -> str | None:
+    """Return where the files of a lesson's revision are, for code that reads them."""
+    if location is None:
+        return None
+    revision = location.removeprefix(REVISIONS_PREFIX).split("/")[0]
+    return f"{CONTENT_URL}/{revision}/"
 
 
 @router.get("/content/{revision}/{path:path}")

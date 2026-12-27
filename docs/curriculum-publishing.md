@@ -70,6 +70,9 @@ format:
 
 - **Equations** stay as LaTeX in the HTML, and KaTeX draws them in the browser.
 - **Scripts never run.** The browser blocks them, so HTML widgets do not work.
+- **Python cells** can be edited and run by learners. They are `<div class="cell">` elements that
+  contain `<pre class="python">`, as Quarto writes them. Code finds data through paths such as
+  `resources/data.csv`, so those files belong in the revision too.
 - **Interactive charts** are Plotly figures stored as data, which the platform draws:
 
   ```html
