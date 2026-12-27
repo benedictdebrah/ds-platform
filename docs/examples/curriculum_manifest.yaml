@@ -1,0 +1,54 @@
+# Sample manifest. Items appear to learners in the order they are listed.
+# Never change or reuse a key: learner progress is attached to it.
+version: 1
+paths:
+  - key: foundations
+    slug: foundations
+    title: Foundations
+    description: Statistics and programming for newcomers to data science.
+    is_default: true
+    courses:
+      - key: descriptive-statistics
+        slug: descriptive-statistics
+        title: Descriptive Statistics
+        description: Summarize data with numbers and charts.
+        sections:
+          - key: descriptive-statistics-averages
+            title: Averages
+            lessons:
+              - key: mean-and-median
+                slug: mean-and-median
+                title: Mean and Median
+                source: paths/foundations/statistics/section-01/lesson-01.qmd
+                learning_objectives:
+                  - Calculate the mean and the median of a sample.
+                  - Explain how outliers affect each of them.
+                estimated_minutes: 40
+              - key: measures-of-spread
+                slug: measures-of-spread
+                title: Measures of Spread
+                source: paths/foundations/statistics/section-01/lesson-02.qmd
+                learning_objectives:
+                  - Interpret the variance, standard deviation and interquartile range.
+                prerequisites: [mean-and-median]
+                estimated_minutes: 45
+              - key: project-summarize-a-dataset
+                slug: project-summarize-a-dataset
+                title: "Project: Summarize a Dataset"
+                source: paths/foundations/statistics/section-01/project-01.qmd
+                is_project: true
+                prerequisites: [mean-and-median, measures-of-spread]
+                estimated_minutes: 120
+      - key: python-basics
+        slug: python-basics
+        title: Python Basics
+        description: The parts of Python that data analysis relies on.
+        sections:
+          - key: python-basics-first-steps
+            title: First Steps
+            lessons:
+              - key: python-values-and-variables
+                slug: python-values-and-variables
+                title: Values and Variables
+                source: paths/foundations/python/section-01/lesson-01.qmd
+                estimated_minutes: 30
