@@ -45,6 +45,7 @@ async def test_lesson_page_has_its_context(site: Site) -> None:
     assert 'href="/lessons/mean-and-median" rel="prev"' in text
     assert 'href="/lessons/project-summarize-a-dataset" rel="next"' in text
     assert 'aria-current="page">Measures of Spread' in text
+    assert f'href="https://github.com/ada/lessons/edit/main/{SECTION_FOLDER}/' in text
 
 
 async def test_logged_in_learners_see_their_account_on_lessons(site: Site) -> None:

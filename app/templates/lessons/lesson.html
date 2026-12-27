@@ -50,6 +50,9 @@
       {% endif %}
       {% if lesson.is_project %}{{ submission_panel(view, submission, user) }}{% endif %}
       {{ completion(view, completed, user) }}
+      {% if edit_url %}
+        <p class="mt-6 text-sm text-muted">Found a mistake, or have a better explanation? <a href="{{ edit_url }}" class="link" rel="noopener">Edit this lesson</a> on GitHub.</p>
+      {% endif %}
       <nav aria-label="Lessons" {{ boost }} class="mt-8 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
         {% if view.previous %}
           <a href="/lessons/{{ view.previous.slug }}" rel="prev"><span class="block text-sm text-muted">Previous</span><span class="link">{{ view.previous.title }}</span></a>

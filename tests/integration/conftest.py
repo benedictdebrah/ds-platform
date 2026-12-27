@@ -94,5 +94,10 @@ async def database(migrated_database_url: str) -> AsyncIterator[Database]:
 async def site(
     client_for: ClientFactory, migrated_database_url: str, database: Database, tmp_path: Path
 ) -> AsyncIterator[Site]:
-    async with client_for(migrated_database_url, content_dir=tmp_path) as client:
+    async with client_for(
+        migrated_database_url,
+        content_dir=tmp_path,
+        curriculum_repository="ada/lessons",
+        webhook_secret="0123456789abcdef" * 4,
+    ) as client:
         yield Site(client, database, tmp_path)

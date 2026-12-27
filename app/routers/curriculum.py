@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Request, Response, status
 from fastapi.responses import RedirectResponse
 
-from app.core.auth import OptionalUserDep
+from app.core.auth import OptionalUserDep, SettingsDep
 from app.core.database import SessionDep
 from app.core.templating import render
 from app.schemas.manifest import SEGMENT
@@ -74,7 +74,12 @@ async def show_course(
 
 @router.get("/lessons/{slug}")
 async def show_lesson(
-    slug: str, request: Request, session: SessionDep, user: OptionalUserDep, loader: LoaderDep
+    slug: str,
+    request: Request,
+    session: SessionDep,
+    user: OptionalUserDep,
+    loader: LoaderDep,
+    settings: SettingsDep,
 ) -> Response:
     view = await curriculum.find_lesson(session, slug)
     if view is None:
@@ -98,8 +103,14 @@ async def show_lesson(
         view=view,
         content=content,
         submission=submission,
+        edit_url=_edit_url(settings.curriculum_repository, view.lesson.github_path),
         **context,
     )
+
+
+def _edit_url(repository: str | None, source: str) -> str | None:
+    """Return GitHub's editor for a lesson. It offers visitors a copy to work in."""
+    return f"https://github.com/{repository}/edit/main/{source}" if repository else None
 
 
 @router.get("/content/{revision}/{path:path}")
