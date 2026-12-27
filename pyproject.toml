@@ -9,6 +9,7 @@ dependencies = [
     "alembic>=1.14,<2",
     "asyncpg>=0.30,<1",
     "authlib>=1.4,<2",
+    "boto3>=1.37,<2",
     "email-validator>=2.2,<3",
     "fastapi>=0.115,<1",
     "httpx2>=2.10,<3",
@@ -26,6 +27,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "asyncpg-stubs>=0.30,<1",
+    "moto[s3,server]>=5.1,<6",
     "mypy>=1.14,<3",
     "pytest>=8.3,<10",
     "pytest-asyncio>=0.25,<2",
@@ -64,5 +66,5 @@ plugins = ["pydantic.mypy"]
 files = ["app", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["authlib.*"]
+module = ["authlib.*", "boto3.*", "botocore.*", "moto.*"]
 ignore_missing_imports = true

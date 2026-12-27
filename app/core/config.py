@@ -38,11 +38,14 @@ class Settings(BaseSettings):
     webhook_secret: SecretStr | None = None
 
     content_dir: Path = Path("var/content")
+    # Files built by scripts/build_assets.py.
+    static_dir: Path = Path("var/static")
 
     storage_endpoint_url: AnyHttpUrl | None = None
     storage_access_key_id: str | None = None
     storage_secret_access_key: SecretStr | None = None
     storage_bucket: str | None = None
+    storage_region: str = "auto"
 
     redis_url: RedisDsn | None = None
 
