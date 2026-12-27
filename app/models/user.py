@@ -1,0 +1,58 @@
+"""User accounts and login sessions."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+from uuid import UUID
+
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, String, Text, text, true
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, CreatedAt
+
+if TYPE_CHECKING:
+    from app.models.progress import LessonCompletion, ProjectSubmission
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        # Emails and usernames are unique regardless of letter case.
+        Index("uq_users_email_lower", text("lower(email)"), unique=True),
+        Index("uq_users_username_lower", text("lower(username)"), unique=True),
+        CheckConstraint(
+            "hashed_password IS NOT NULL OR github_id IS NOT NULL", name="has_login_method"
+        ),
+    )
+
+    email: Mapped[str] = mapped_column(String(254))
+    username: Mapped[str] = mapped_column(String(50))
+    hashed_password: Mapped[str | None] = mapped_column(Text)
+    github_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
+    avatar_url: Mapped[str | None] = mapped_column(Text)
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    created_at: Mapped[CreatedAt]
+
+    sessions: Mapped[list[UserSession]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True, lazy="raise"
+    )
+    completions: Mapped[list[LessonCompletion]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True, lazy="raise"
+    )
+    submissions: Mapped[list[ProjectSubmission]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True, lazy="raise"
+    )
+
+
+class UserSession(Base):
+    """A revocable login. Only a hash of the cookie token is stored."""
+
+    __tablename__ = "sessions"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[CreatedAt]
+    expires_at: Mapped[datetime] = mapped_column(index=True)
+
+    user: Mapped[User] = relationship(back_populates="sessions", lazy="raise")
