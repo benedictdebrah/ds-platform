@@ -3,8 +3,9 @@
 An open-source, self-paced data science learning platform. This repository holds the web
 application. Lessons live in a separate `ds-curriculum` repository.
 
-The project is at an early stage: only the application foundation exists so far. See
-[docs/progress.md](docs/progress.md) for what works and what comes next.
+The project is at an early stage: the application foundation and database schema exist so far. See
+[docs/progress.md](docs/progress.md) for what works and what comes next, and
+[docs/database.md](docs/database.md) for the schema.
 
 ## Requirements
 
@@ -15,7 +16,7 @@ The project is at an early stage: only the application foundation exists so far.
 
 1. Copy `.env.example` to `.env` and replace every `change-me`. The password in `DATABASE_URL`
    must match `POSTGRES_PASSWORD`.
-2. Start the application and PostgreSQL:
+2. Start PostgreSQL, apply database migrations and start the application:
 
    ```sh
    docker compose up --build
@@ -41,6 +42,9 @@ uv run mypy
 Integration tests need PostgreSQL. Compose creates a `ds_platform_test` database the first time
 it starts. Set `TEST_DATABASE_URL` to the same value as `DATABASE_URL`, but ending in
 `/ds_platform_test`, then run `uv run pytest`. Without it, integration tests are skipped.
+
+Schema tests create temporary databases on that server and drop them afterwards, so the account
+needs permission to create databases. The Compose account has it.
 
 ## License
 
