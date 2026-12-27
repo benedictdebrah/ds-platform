@@ -41,6 +41,20 @@ async function drawEquations(root) {
   }
 }
 
+/** Plotly cuts off titles that do not fit, so on small screens they would be unreadable. */
+function showTitleAbove(chart, layout) {
+  const text = layout.title?.text ?? layout.title;
+  if (typeof text !== "string") return;
+  const title = document.createElement("p");
+  title.className = "chart-title";
+  // Titles can contain simple HTML. Screen readers already get them from the chart's label.
+  title.textContent = new DOMParser().parseFromString(text, "text/html").body.textContent;
+  title.setAttribute("aria-hidden", "true");
+  chart.before(title);
+  delete layout.title;
+  layout.margin = { t: 30, ...layout.margin };
+}
+
 /** Charts are <div data-plotly> elements holding a JSON figure in a script element. */
 async function drawCharts(root) {
   const charts = root.querySelectorAll(".lesson-content [data-plotly]:not([data-drawn])");
@@ -52,6 +66,7 @@ async function drawCharts(root) {
     chart.dataset.drawn = "";
     try {
       const { data, layout } = JSON.parse(source.textContent);
+      showTitleAbove(chart, layout);
       await window.Plotly.newPlot(chart, data, layout, { responsive: true, displaylogo: false });
     } catch (error) {
       console.error("A chart could not be drawn", error);
