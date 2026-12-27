@@ -11,7 +11,7 @@ from app.core.database import SessionDep
 from app.models import User
 from app.services.accounts import SESSION_LIFETIME, find_session_user
 
-DEFAULT_DESTINATION = "/account"
+DEFAULT_DESTINATION = "/"
 
 
 def get_settings(request: Request) -> Settings:

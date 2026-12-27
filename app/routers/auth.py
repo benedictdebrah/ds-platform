@@ -241,7 +241,7 @@ async def finish_github_login(
         if attempt.user_id is not None and user is not None:
             await accounts.connect_github(session, user, profile)
             await session.commit()
-            response: Response = redirect(DEFAULT_DESTINATION)
+            response: Response = redirect("/account")
         else:
             account = await accounts.log_in_with_github(session, profile)
             response = await log_in(request, session, cookies, account, attempt.destination)

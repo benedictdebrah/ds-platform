@@ -23,7 +23,7 @@ def render(
     return _templates.TemplateResponse(
         request,
         template,
-        {"user": user, **context},
+        {"user": user, "status_code": status_code, **context},
         status_code=status_code,
         headers={"Cache-Control": "no-store"},
     )

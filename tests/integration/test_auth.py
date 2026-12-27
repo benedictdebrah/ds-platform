@@ -43,7 +43,7 @@ async def test_registration_logs_in(client: httpx2.AsyncClient, database: Databa
     response = await client.post("/register", data=ADA)
 
     assert response.status_code == 303
-    assert response.headers["location"] == "/account"
+    assert response.headers["location"] == "/"
     cookie = response.headers["set-cookie"]
     assert "HttpOnly" in cookie
     assert "SameSite=lax" in cookie
@@ -148,7 +148,7 @@ async def test_login_does_not_redirect_to_other_sites(
 ) -> None:
     response = await client.post("/register", data=ADA | {"next": "https://evil.example"})
 
-    assert response.headers["location"] == "/account"
+    assert response.headers["location"] == "/"
 
 
 async def test_logout_ends_the_session_on_the_server(
@@ -216,7 +216,7 @@ async def test_logged_in_users_skip_the_login_pages(
     await client.post("/register", data=ADA)
 
     for path in ("/login", "/register"):
-        assert (await client.get(path)).headers["location"] == "/account"
+        assert (await client.get(path)).headers["location"] == "/"
 
 
 async def test_github_is_hidden_until_configured(client: httpx2.AsyncClient) -> None:

@@ -1,20 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-  <h1>Log in</h1>
-  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  <form action="/login" method="post">
-    <input type="hidden" name="next" value="{{ values.next }}">
-    <p>
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" value="{{ values.email }}" autocomplete="username" required>
-    </p>
-    <p>
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
-    </p>
-    <button type="submit">Log in</button>
-  </form>
-  {% include "auth/_github.html" %}
-  <p>New here? <a href="/register?next={{ values.next | urlencode }}">Create an account</a></p>
+  <div class="mx-auto max-w-sm">
+    <h1 class="page-title">Log in</h1>
+    {% if error %}<p role="alert" class="mt-4 rounded-md bg-red-50 p-3 text-red-800">{{ error }}</p>{% endif %}
+    <form action="/login" method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="next" value="{{ values.next }}">
+      <div>
+        <label for="email" class="font-medium">Email</label>
+        <input id="email" name="email" type="email" value="{{ values.email }}" autocomplete="username" required class="input">
+      </div>
+      <div>
+        <label for="password" class="font-medium">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required class="input">
+      </div>
+      <button type="submit" class="button w-full">Log in</button>
+    </form>
+    {% include "auth/_github.html" %}
+    <p class="mt-6 text-muted">New here? <a href="/register?next={{ values.next | urlencode }}" class="link">Create an account</a></p>
+  </div>
 {% endblock %}

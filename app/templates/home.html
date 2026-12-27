@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Learn data science{% endblock %}
+{% block content %}
+  <div class="max-w-2xl">
+    <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Learn data science by doing it</h1>
+    <p class="mt-4 text-lg text-muted">
+      Free lessons and projects in statistics, programming and machine learning. Work through them at your own pace.
+    </p>
+  </div>
+  <section aria-labelledby="paths" class="mt-12">
+    <h2 id="paths" class="text-xl font-semibold tracking-tight">Learning paths</h2>
+    {% for path in paths %}
+      <article class="mt-4 rounded-lg border border-line p-5 sm:p-6">
+        <h3 class="text-lg font-semibold"><a href="/paths/{{ path.slug }}" class="hover:text-accent">{{ path.title }}</a></h3>
+        {% if path.is_default %}<p class="mt-1 text-sm font-medium text-accent">Start here</p>{% endif %}
+        {% if path.description %}<p class="mt-2 max-w-prose text-muted">{{ path.description }}</p>{% endif %}
+        {% if path.courses %}
+          <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {% for course in path.courses %}
+              <li><a href="/paths/{{ path.slug }}/{{ course.slug }}" class="link">{{ course.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="mt-4 text-muted">No learning paths have been published yet.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "partials/breadcrumbs.html" import breadcrumbs, duration %}
+{% set lesson, course, path = view.lesson, view.course, view.path %}
+{% set course_url = "/paths/" ~ path.slug ~ "/" ~ course.slug %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% macro outline() %}
+  {% for section in course.sections if section.lessons %}
+    <p class="mt-4 text-sm font-semibold first:mt-0">{{ section.title }}</p>
+    <ol class="mt-1 border-l border-line">
+      {% for item in section.lessons %}
+        <li>
+          <a href="/lessons/{{ item.slug }}" class="outline-link"{% if item.id == lesson.id %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        </li>
+      {% endfor %}
+    </ol>
+  {% endfor %}
+{% endmacro %}
+{% block content %}
+  {# Links in here replace only this element. The address bar and page title still change. #}
+  <div id="app-lesson" class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12"
+       hx-boost="true" hx-target="#app-lesson" hx-select="#app-lesson" hx-swap="outerHTML show:window:top">
+    <aside class="hidden lg:block">
+      <nav aria-label="Course" class="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto">{{ outline() }}</nav>
+    </aside>
+    <article class="max-w-[72ch] min-w-0">
+      {{ breadcrumbs([(path.title, "/paths/" ~ path.slug), (course.title, course_url)]) }}
+      <h1 class="page-title mt-3" tabindex="-1">{{ lesson.title }}</h1>
+      <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        {% if lesson.is_project %}<span class="tag">Project</span>{% endif %}
+        <span>{{ lesson.section.title }}</span>
+        <span>Lesson {{ view.number }} of {{ view.total }}</span>
+        {% if lesson.estimated_minutes %}<span>About {{ duration(lesson.estimated_minutes) }}</span>{% endif %}
+        {% if lesson.colab_url %}<a href="{{ lesson.colab_url }}" class="link" hx-boost="false" rel="noopener">Open in Colab</a>{% endif %}
+      </p>
+      <details class="mt-6 rounded-lg border border-line p-4 lg:hidden">
+        <summary class="cursor-pointer font-medium">Lessons in this course</summary>
+        <nav aria-label="Course" class="mt-3">{{ outline() }}</nav>
+      </details>
+      {% if lesson.learning_objectives or lesson.prerequisites %}
+        <div class="mt-6 rounded-lg bg-surface p-5">
+          {% if lesson.learning_objectives %}
+            <h2 class="font-semibold">What you will learn</h2>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+              {% for objective in lesson.learning_objectives %}<li>{{ objective }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% if lesson.prerequisites %}
+            <p class="{{ "mt-4 " if lesson.learning_objectives }}text-sm text-muted">
+              Before you start:
+              {% for item in lesson.prerequisites %}<a href="/lessons/{{ item.slug }}" class="link">{{ item.title }}</a>{{ ", " if not loop.last }}{% endfor %}
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if content is none %}
+        <div role="alert" class="mt-8 rounded-lg border border-line p-5">
+          <p class="font-semibold">This lesson cannot be shown right now</p>
+          <p class="mt-1 text-muted">Its content is temporarily unavailable. Please try again in a few minutes.</p>
+        </div>
+      {% else %}
+        {# Checked against its published checksum by the content loader. #}
+        <div class="lesson-content mt-8">{{ content | safe }}</div>
+      {% endif %}
+      <nav aria-label="Lessons" class="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
+        {% if view.previous %}
+          <a href="/lessons/{{ view.previous.slug }}" rel="prev"><span class="block text-sm text-muted">Previous</span><span class="link">{{ view.previous.title }}</span></a>
+        {% endif %}
+        {% if view.next %}
+          <a href="/lessons/{{ view.next.slug }}" rel="next" class="ml-auto text-right"><span class="block text-sm text-muted">Next</span><span class="link">{{ view.next.title }}</span></a>
+        {% else %}
+          <a href="{{ course_url }}" hx-boost="false" class="ml-auto text-right"><span class="block text-sm text-muted">End of course</span><span class="link">Back to {{ course.title }}</span></a>
+        {% endif %}
+      </nav>
+    </article>
+  </div>
+{% endblock %}

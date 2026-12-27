@@ -1,23 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Create account{% endblock %}
-{% macro field(name, label, type, autocomplete) %}
-  <p>
-    <label for="{{ name }}">{{ label }}</label>
-    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" required
+{% macro field(name, label, type, autocomplete, hint="") %}
+  <div>
+    <label for="{{ name }}" class="font-medium">{{ label }}</label>
+    {% if hint %}<p id="{{ name }}-hint" class="text-sm text-muted">{{ hint }}</p>{% endif %}
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" required class="input"
       {%- if type != "password" %} value="{{ values[name] }}"{% endif %}
-      {%- if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
-    {% if errors[name] %}<span id="{{ name }}-error" role="alert">{{ errors[name] }}</span>{% endif %}
-  </p>
+      {%- if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"
+      {%- elif hint %} aria-describedby="{{ name }}-hint"{% endif %}>
+    {% if errors[name] %}<p id="{{ name }}-error" role="alert" class="mt-1 text-sm text-red-800">{{ errors[name] }}</p>{% endif %}
+  </div>
 {% endmacro %}
 {% block content %}
-  <h1>Create account</h1>
-  <form action="/register" method="post">
-    <input type="hidden" name="next" value="{{ values.next }}">
-    {{ field("email", "Email", "email", "email") }}
-    {{ field("username", "Username", "text", "username") }}
-    {{ field("password", "Password (at least 10 characters)", "password", "new-password") }}
-    <button type="submit">Create account</button>
-  </form>
-  {% include "auth/_github.html" %}
-  <p>Already registered? <a href="/login?next={{ values.next | urlencode }}">Log in</a></p>
+  <div class="mx-auto max-w-sm">
+    <h1 class="page-title">Create account</h1>
+    <form action="/register" method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="next" value="{{ values.next }}">
+      {{ field("email", "Email", "email", "email") }}
+      {{ field("username", "Username", "text", "username", "Other learners can see this.") }}
+      {{ field("password", "Password", "password", "new-password", "At least 10 characters.") }}
+      <button type="submit" class="button w-full">Create account</button>
+    </form>
+    {% include "auth/_github.html" %}
+    <p class="mt-6 text-muted">Already registered? <a href="/login?next={{ values.next | urlencode }}" class="link">Log in</a></p>
+  </div>
 {% endblock %}

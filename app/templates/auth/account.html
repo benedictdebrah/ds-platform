@@ -1,21 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Account{% endblock %}
 {% block content %}
-  <h1>Account</h1>
-  <dl>
-    <dt>Username</dt>
-    <dd>{{ user.username }}</dd>
-    <dt>Email</dt>
-    <dd>{{ user.email }}</dd>
-    <dt>GitHub</dt>
-    <dd>
-      {% if user.github_id %}
-        Connected
-      {% elif github_enabled %}
-        <form action="/auth/github" method="post"><button type="submit">Connect GitHub</button></form>
-      {% else %}
-        Not connected
-      {% endif %}
-    </dd>
+  <h1 class="page-title">Account</h1>
+  <dl class="mt-6 max-w-md divide-y divide-line border-y border-line">
+    <div class="flex justify-between gap-4 py-3">
+      <dt class="text-muted">Username</dt>
+      <dd>{{ user.username }}</dd>
+    </div>
+    <div class="flex justify-between gap-4 py-3">
+      <dt class="text-muted">Email</dt>
+      <dd class="min-w-0 break-words">{{ user.email }}</dd>
+    </div>
+    <div class="flex justify-between gap-4 py-3">
+      <dt class="text-muted">GitHub</dt>
+      <dd>
+        {% if user.github_id %}
+          Connected
+        {% elif github_enabled %}
+          <form action="/auth/github" method="post"><button type="submit" class="link">Connect GitHub</button></form>
+        {% else %}
+          Not connected
+        {% endif %}
+      </dd>
+    </div>
   </dl>
 {% endblock %}

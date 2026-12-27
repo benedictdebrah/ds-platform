@@ -1,5 +1,15 @@
 FROM ghcr.io/astral-sh/uv:0.12 AS uv
 
+# Builds styles and scripts. Docker Compose also uses it to rebuild them during development.
+FROM python:3.12-slim AS assets
+
+WORKDIR /srv
+
+COPY scripts/build_assets.py ./scripts/
+COPY app/frontend ./app/frontend
+COPY app/templates ./app/templates
+RUN python scripts/build_assets.py
+
 FROM python:3.12-slim
 
 COPY --from=uv /uv /usr/local/bin/uv
@@ -19,6 +29,7 @@ RUN uv sync --locked --no-dev --no-cache
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
+COPY --from=assets /srv/var/static ./var/static
 
 RUN useradd --system --no-create-home platform
 USER platform

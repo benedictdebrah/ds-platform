@@ -44,11 +44,23 @@ services:
     volumes:
       - ./app:/srv/app:ro
       - ./var/content:/srv/var/content:ro
+      - ./var/static:/srv/var/static:ro
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  # Rebuilds styles and scripts when templates or files in app/frontend change.
+  assets:
+    build:
+      context: .
+      target: assets
+    command: [python, -u, scripts/build_assets.py, --watch]
+    init: true
+    volumes:
+      - ./app:/srv/app:ro
+      - ./var/static:/srv/var/static
 
   db:
     image: postgres:16-alpine

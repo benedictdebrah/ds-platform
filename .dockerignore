@@ -3,5 +3,6 @@
 !alembic.ini
 !app/
 !pyproject.toml
+!scripts/build_assets.py
 !uv.lock
 **/__pycache__/

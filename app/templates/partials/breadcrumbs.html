@@ -1,0 +1,13 @@
+{% macro breadcrumbs(links) %}
+  <nav aria-label="Breadcrumb">
+    <ol class="flex flex-wrap gap-x-2 text-sm text-muted">
+      {% for label, url in links %}
+        <li><a href="{{ url }}" class="link">{{ label }}</a> <span aria-hidden="true">/</span></li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endmacro %}
+
+{% macro duration(minutes) -%}
+  {%- if minutes >= 60 %}{{ minutes // 60 }} h{% endif %}{% if minutes % 60 %}{{ " " if minutes >= 60 }}{{ minutes % 60 }} min{% endif -%}
+{%- endmacro %}
