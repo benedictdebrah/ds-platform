@@ -96,6 +96,11 @@ async def synchronize(
             record.error = str(error)
         else:
             record.status = SyncStatus.SUCCEEDED
+            about = publication.about
+            record.about_html_url = (
+                f"{revision_prefix(notice.revision)}/{about.path}" if about else None
+            )
+            record.about_checksum = about.sha256 if about else None
         record.finished_at = func.clock_timestamp()
 
     if failure is not None:

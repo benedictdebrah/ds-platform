@@ -8,7 +8,10 @@ from fastapi.templating import Jinja2Templates
 
 from app.models import User
 
+SITE_NAME = "The Free Data Science School"
+
 _templates = Jinja2Templates(directory=Path(__file__).parents[1] / "templates")
+_templates.env.globals["site_name"] = SITE_NAME
 
 
 def is_partial(request: Request) -> bool:

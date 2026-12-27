@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+  <article class="max-w-[72ch] min-w-0">
+    <h1 class="page-title">About {{ site_name }}</h1>
+    {% if content is not none %}
+      {# Checked against its published checksum by the content loader. #}
+      <div class="lesson-content mt-8">{{ content | safe }}</div>
+    {% elif failed %}
+      <p role="alert" class="mt-8 text-muted">This page is temporarily unavailable. Please try again in a few minutes.</p>
+    {% else %}
+      <p class="mt-8 text-muted">This page has not been written yet.</p>
+    {% endif %}
+    {% if edit_url %}
+      <p class="mt-10 text-sm text-muted">Found a mistake? <a href="{{ edit_url }}" class="link" rel="noopener">Edit this page</a> on GitHub.</p>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -1,7 +1,7 @@
-# ds-platform
+# The Free Data Science School
 
-An open-source, self-paced data science learning platform. This repository holds the web
-application. Lessons live in a separate `ds-curriculum` repository.
+An open-source, self-paced data science learning platform. This repository, `ds-platform`, holds the
+web application. Lessons and the About page live in the separate `ds-curriculum` repository.
 
 Learners can create accounts, follow lessons, track their progress and submit projects.
 

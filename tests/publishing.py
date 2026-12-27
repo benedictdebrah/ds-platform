@@ -39,6 +39,7 @@ def publish(
     *,
     revision: str | None = None,
     content: dict[str, str] | None = None,
+    about: str | None = None,
 ) -> PublicationNotice:
     """Write a revision below root and return its notice. Content maps lesson keys to HTML."""
     revision = revision or f"{sequence:040x}"
@@ -55,7 +56,11 @@ def publish(
 
     source = yaml.safe_dump(manifest, sort_keys=False).encode()
     (folder / "curriculum_manifest.yaml").write_bytes(source)
-    index = json.dumps({"manifest_sha256": sha256(source), "lessons": lessons}).encode()
+    publication: dict[str, Any] = {"manifest_sha256": sha256(source), "lessons": lessons}
+    if about is not None:
+        (folder / "about.html").write_bytes(about.encode())
+        publication["about"] = {"path": "about.html", "sha256": sha256(about.encode())}
+    index = json.dumps(publication).encode()
     (folder / "publication.json").write_bytes(index)
     return PublicationNotice(
         repository=REPOSITORY,

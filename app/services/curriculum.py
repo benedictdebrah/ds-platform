@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
-from app.models import Course, Lesson, Path, Section
+from app.models import Course, CurriculumSync, Lesson, Path, Section, SyncStatus
 
 ACTIVE_COURSES = Path.courses.and_(Course.archived_at.is_(None))
 ACTIVE_SECTIONS = Course.sections.and_(Section.archived_at.is_(None))
@@ -100,3 +100,16 @@ async def find_lesson_slug_by_source(session: AsyncSession, source: str) -> str 
     return await session.scalar(
         select(Lesson.slug).where(Lesson.github_path == source, Lesson.archived_at.is_(None))
     )
+
+
+async def find_about(session: AsyncSession) -> tuple[str, str] | None:
+    """Return the location and checksum of the page about the project, if it is published."""
+    record = await session.scalar(
+        select(CurriculumSync)
+        .where(CurriculumSync.status == SyncStatus.SUCCEEDED)
+        .order_by(CurriculumSync.finished_at.desc())
+        .limit(1)
+    )
+    if record is None or record.about_html_url is None or record.about_checksum is None:
+        return None
+    return record.about_html_url, record.about_checksum

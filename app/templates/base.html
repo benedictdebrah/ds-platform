@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %} · Free Data Science</title>
+    <title>{% block title %}{% endblock %} · {{ site_name }}</title>
     <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
@@ -16,7 +16,8 @@
     <a href="#app-main" class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:bg-white focus:p-2">Skip to content</a>
     <header class="border-b border-line">
       <nav aria-label="Main" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <a href="/" class="mr-auto font-semibold tracking-tight">Free Data Science</a>
+        <a href="/" class="mr-auto font-semibold tracking-tight">{{ site_name }}</a>
+        <a href="/about" class="link">About</a>
         {% block account_links %}
           {% if user %}
             <a href="/dashboard" class="link">Dashboard</a>

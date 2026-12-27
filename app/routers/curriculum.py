@@ -24,6 +24,8 @@ from app.services.storage import ContentNotFoundError
 
 router = APIRouter(tags=["curriculum"], include_in_schema=False)
 
+ABOUT_SOURCE = "about.qmd"
+
 # Scripts and HTML pages are deliberately not served: lessons cannot run their own code.
 ASSET_TYPES = {
     ".avif": "image/avif",
@@ -49,6 +51,31 @@ NOT_FOUND = HTTPException(status.HTTP_404_NOT_FOUND)
 @router.get("/")
 async def home(request: Request, session: SessionDep, user: OptionalUserDep) -> Response:
     return render(request, "home.html", user, paths=await curriculum.list_paths(session))
+
+
+@router.get("/about")
+async def show_about(
+    request: Request,
+    session: SessionDep,
+    user: OptionalUserDep,
+    loader: LoaderDep,
+    settings: SettingsDep,
+) -> Response:
+    """Show the page about the project, which is written in the curriculum repository."""
+    page = await curriculum.find_about(session)
+    # Storage can be slow, so the database connection is returned first.
+    await session.close()
+    content = await load_lesson(loader, *page) if page else None
+    failed = page is not None and content is None
+    return render(
+        request,
+        "about.html",
+        user,
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE if failed else status.HTTP_200_OK,
+        failed=failed,
+        content=content,
+        edit_url=_edit_url(settings.curriculum_repository, ABOUT_SOURCE) if page else None,
+    )
 
 
 @router.get("/paths/{slug}")
@@ -117,7 +144,7 @@ async def show_lesson(
 
 
 def _edit_url(repository: str | None, source: str) -> str | None:
-    """Return GitHub's editor for a lesson. It offers visitors a copy to work in."""
+    """Return GitHub's editor for a page. It offers visitors a copy to work in."""
     return f"https://github.com/{repository}/edit/main/{source}" if repository else None
 
 

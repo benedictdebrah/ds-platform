@@ -19,13 +19,14 @@
 - **Learner progress.** Lesson completion, course and path progress, a dashboard, and project
   submissions that can be shared. See [learner-progress.md](learner-progress.md).
 - **Curriculum repository.** `ds-curriculum` holds 38 lessons and 5 projects in Python, from first
-  steps to statistical inference, with build and publishing tools and a GitHub Actions workflow. Lesson pages link to their source on GitHub. Publishing is
-  tested locally, not on GitHub yet.
+  steps to statistical inference, with build and publishing tools and a GitHub Actions workflow. Lesson pages link to their source on GitHub. The workflow builds
+  lessons on GitHub. Publishing is tested locally only, because the platform is not hosted yet.
 - **End-to-end checks.** One test covers everything from a lesson's source file to saved progress,
   including later changes and failed publications. GitHub itself is not covered, and storage is
   simulated.
 - **Runnable code.** Learners can edit and run the Python code in lessons, as in a notebook. It runs in
   their browser. See [architecture.md](architecture.md#running-code-in-a-lesson).
+- **About page.** Written in `ds-curriculum` as `about.qmd`, and published with the lessons.
 - **Documentation and review.** Guides for developers, authors and operators. The review fixed a crash
   on malformed addresses and completed the webhook's API description.
 
@@ -48,6 +49,7 @@
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
 | Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |
 | Run learners' code in their browser, in a restricted worker | It needs no servers, and code cannot reach accounts. |
+| Keep the About page in the curriculum repository | It can be edited on GitHub like a lesson, without deploying the application. |
 | Self-hosted libraries with fixed checksums | Pages need no third-party servers, and builds need no Node.js. |
 | Cache lessons in memory without expiry | Published files never change, so a cached copy is never out of date. |
 | Requests state the wanted completion instead of switching it | Repeated clicks and retries cannot undo progress. |

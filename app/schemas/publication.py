@@ -26,6 +26,8 @@ class PublicationNotice(BaseModel):
 
 
 class RenderedLesson(BaseModel):
+    """A rendered page: a lesson, or the page about the project."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     path: HtmlPath
@@ -36,10 +38,11 @@ class Publication(BaseModel):
     """Index of a published revision, stored next to its files as publication.json.
 
     The webhook signs this file's checksum, and this file holds the checksums of the manifest and
-    of every lesson, so the signature covers all of them.
+    of every page, so the signature covers all of them.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     manifest_sha256: Sha256
     lessons: dict[Identifier, RenderedLesson]
+    about: RenderedLesson | None = None

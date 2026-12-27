@@ -24,6 +24,7 @@ Errors are JSON with a `detail` field.
 | Route | Purpose | Login |
 |---|---|---|
 | `GET /` | List the learning paths | |
+| `GET /about` | Show the page about the project | |
 | `GET /paths/{path}` | Show a path and its courses | |
 | `GET /paths/{path}/{course}` | Show a course and its lessons | |
 | `GET /lessons/{lesson}` | Show a lesson | |

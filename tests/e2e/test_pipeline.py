@@ -132,6 +132,8 @@ def publish_first_revision(curriculum: Curriculum, visitor: httpx2.Client) -> No
     assert repeated.returncode == 0, repeated.stdout
     assert "already shows this revision" in repeated.stdout
 
+    assert "<h2" in page(visitor, "/about").split('class="lesson-content', 1)[1]
+
     # Every remaining lesson is online, with everything it refers to.
     for path in curriculum.read_manifest()["paths"]:
         for course in path["courses"]:

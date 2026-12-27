@@ -39,14 +39,15 @@ revisions/<commit>/
 ```
 
 `publication.json` lists the checksum of the manifest, and the location and checksum of every
-lesson:
+lesson. `about` does the same for the page shown at `/about`, and can be left out:
 
 ```json
 {
   "manifest_sha256": "<sha256 of curriculum_manifest.yaml>",
   "lessons": {
     "mean-and-median": { "path": "paths/statistics/lesson-01.html", "sha256": "<sha256>" }
-  }
+  },
+  "about": { "path": "about.html", "sha256": "<sha256>" }
 }
 ```
 
@@ -107,7 +108,7 @@ After uploading everything, send `POST /webhooks/curriculum`:
 - `repository` must equal `CURRICULUM_REPOSITORY`.
 
 The signature covers `publication.json` through its checksum, and therefore the manifest and the
-checksum of every lesson.
+checksum of every page.
 
 | Status | Meaning |
 |---|---|

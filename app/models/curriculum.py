@@ -187,5 +187,8 @@ class CurriculumSync(Base):
         )
     )
     error: Mapped[str | None] = mapped_column(Text)
+    # The page about the project, which is not part of any path.
+    about_html_url: Mapped[str | None] = mapped_column(Text)
+    about_checksum: Mapped[str | None] = mapped_column(String(64))
     started_at: Mapped[CreatedAt]
     finished_at: Mapped[datetime | None]

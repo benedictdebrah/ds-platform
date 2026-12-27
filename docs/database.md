@@ -19,7 +19,7 @@ curriculum_syncs
 | `lesson_prerequisites` | Lessons recommended before another lesson. |
 | `lesson_completions` | One row per learner and completed lesson. |
 | `project_submissions` | One editable solution per learner and project. |
-| `curriculum_syncs` | Published curriculum revisions and the result of applying each one. |
+| `curriculum_syncs` | Published curriculum revisions, the result of applying each one, and where its About page is. |
 
 ## Rules
 

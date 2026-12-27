@@ -13,7 +13,7 @@ from app.core.config import Settings
 from app.core.csrf import CrossSiteRequestMiddleware
 from app.core.database import Database
 from app.core.headers import RevalidatedStaticFiles, SecurityHeadersMiddleware
-from app.core.templating import render
+from app.core.templating import SITE_NAME, render
 from app.routers import auth, curriculum, health, progress, webhooks
 from app.services.content_loader import ContentLoader
 from app.services.github import create_github
@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await database.dispose()
 
     app = FastAPI(
-        title="Data Science Learning Platform",
+        title=SITE_NAME,
         version="0.1.0",
         lifespan=lifespan,
         # These pages run scripts from another site, which must not reach learners' accounts.

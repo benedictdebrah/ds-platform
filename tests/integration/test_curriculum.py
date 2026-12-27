@@ -197,3 +197,38 @@ async def test_only_platform_scripts_can_run(site: Site) -> None:
 
     assert "script-src 'self';" in policy
     assert "frame-ancestors 'none'" in policy
+
+
+async def test_about_page_follows_the_latest_revision(site: Site) -> None:
+    assert "This page has not been written yet." in (await site.get("/about")).text
+
+    await site.publish(sample_manifest(), about="<p>First words</p>")
+    first = await site.get("/about")
+    await site.publish(sample_manifest(), 2, about="<p>Better words</p>")
+    second = await site.get("/about")
+    await site.publish(sample_manifest(), 3)
+    removed = await site.get("/about")
+
+    assert "<p>First words</p>" in first.text
+    assert 'href="https://github.com/ada/lessons/edit/main/about.qmd"' in first.text
+    assert "<p>Better words</p>" in second.text
+    assert "First words" not in second.text
+    assert "This page has not been written yet." in removed.text
+
+
+async def test_altered_about_page_is_not_shown(site: Site) -> None:
+    revision = await site.publish(sample_manifest(), about="<p>Words</p>")
+    (revision / "about.html").write_text("<p>Altered</p>")
+
+    response = await site.get("/about")
+
+    assert response.status_code == 503
+    assert "temporarily unavailable" in response.text
+    assert "Altered" not in response.text
+
+
+async def test_pages_show_the_name_of_the_site(site: Site) -> None:
+    text = (await site.get("/")).text
+
+    assert "· The Free Data Science School</title>" in text
+    assert 'href="/about"' in text
