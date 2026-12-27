@@ -15,6 +15,9 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app.core.database import Database
+from app.models import Base
+
 PROJECT_ROOT = Path(__file__).parents[2]
 
 
@@ -71,3 +74,15 @@ async def session(migrated_database_url: str) -> AsyncIterator[AsyncSession]:
             yield session
         await transaction.rollback()
     await engine.dispose()
+
+
+@pytest.fixture
+async def database(migrated_database_url: str) -> AsyncIterator[Database]:
+    """Yield a database for code that commits, and empty its tables after the test."""
+    database = Database(migrated_database_url)
+    yield database
+    async for session in database.session():
+        for table in reversed(Base.metadata.sorted_tables):
+            await session.execute(table.delete())
+        await session.commit()
+    await database.dispose()

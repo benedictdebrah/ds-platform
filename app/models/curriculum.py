@@ -29,7 +29,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, CreatedAt, UpdatedAt
+from app.models.base import Base, CreatedAt
 
 if TYPE_CHECKING:
     from app.models.progress import LessonCompletion, ProjectSubmission
@@ -139,7 +139,8 @@ class Lesson(CurriculumItem, Base):
         ARRAY(Text), default=list, server_default=text("'{}'")
     )
     estimated_minutes: Mapped[int | None]
-    updated_at: Mapped[UpdatedAt]
+    # When the lesson's content last changed. Set by synchronization.
+    updated_at: Mapped[CreatedAt]
 
     section: Mapped[Section] = relationship(back_populates="lessons", lazy="raise")
     prerequisites: Mapped[list[Lesson]] = relationship(
