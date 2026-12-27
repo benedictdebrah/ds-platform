@@ -68,10 +68,10 @@ function drawLesson(root) {
 
 document.addEventListener("htmx:load", (event) => drawLesson(event.detail.elt));
 
-// Show the server's error page instead of ignoring it.
+// Load anything that is not a lesson as a normal page, such as errors and linked data files.
 document.addEventListener("htmx:beforeSwap", (event) => {
-  const { boosted, xhr } = event.detail;
-  if (!boosted || xhr.status < 400) return;
+  const { boosted, serverResponse, xhr } = event.detail;
+  if (!boosted || (xhr.status < 400 && serverResponse.includes('id="app-lesson"'))) return;
   event.preventDefault();
   window.location.assign(event.detail.pathInfo.finalRequestPath);
 });

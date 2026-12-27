@@ -3,6 +3,8 @@
 {% set lesson, course, path = view.lesson, view.course, view.path %}
 {% set course_url = "/paths/" ~ path.slug ~ "/" ~ course.slug %}
 {% block title %}{{ lesson.title }}{% endblock %}
+{# Links between lessons replace only the lesson. The address bar and page title still change. #}
+{% set boost %}hx-boost="true" hx-target="#app-lesson" hx-select="#app-lesson" hx-swap="outerHTML show:window:top"{% endset %}
 {% macro outline() %}
   {% for section in course.sections if section.lessons %}
     <p class="mt-4 text-sm font-semibold first:mt-0">{{ section.title }}</p>
@@ -16,11 +18,9 @@
   {% endfor %}
 {% endmacro %}
 {% block content %}
-  {# Links in here replace only this element. The address bar and page title still change. #}
-  <div id="app-lesson" class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12"
-       hx-boost="true" hx-target="#app-lesson" hx-select="#app-lesson" hx-swap="outerHTML show:window:top">
+  <div id="app-lesson" class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
     <aside class="hidden lg:block">
-      <nav aria-label="Course" class="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto">{{ outline() }}</nav>
+      <nav aria-label="Course" {{ boost }} class="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto">{{ outline() }}</nav>
     </aside>
     <article class="max-w-[72ch] min-w-0">
       {{ breadcrumbs([(path.title, "/paths/" ~ path.slug), (course.title, course_url)]) }}
@@ -30,11 +30,11 @@
         <span>{{ lesson.section.title }}</span>
         <span>Lesson {{ view.number }} of {{ view.total }}</span>
         {% if lesson.estimated_minutes %}<span>About {{ duration(lesson.estimated_minutes) }}</span>{% endif %}
-        {% if lesson.colab_url %}<a href="{{ lesson.colab_url }}" class="link" hx-boost="false" rel="noopener">Open in Colab</a>{% endif %}
+        {% if lesson.colab_url %}<a href="{{ lesson.colab_url }}" class="link" rel="noopener">Open in Colab</a>{% endif %}
       </p>
       <details class="mt-6 rounded-lg border border-line p-4 lg:hidden">
         <summary class="cursor-pointer font-medium">Lessons in this course</summary>
-        <nav aria-label="Course" class="mt-3">{{ outline() }}</nav>
+        <nav aria-label="Course" {{ boost }} class="mt-3">{{ outline() }}</nav>
       </details>
       {% if lesson.learning_objectives or lesson.prerequisites %}
         <div class="mt-6 rounded-lg bg-surface p-5">
@@ -47,7 +47,7 @@
           {% if lesson.prerequisites %}
             <p class="{{ "mt-4 " if lesson.learning_objectives }}text-sm text-muted">
               Before you start:
-              {% for item in lesson.prerequisites %}<a href="/lessons/{{ item.slug }}" class="link">{{ item.title }}</a>{{ ", " if not loop.last }}{% endfor %}
+              {% for item in lesson.prerequisites %}<a href="/lessons/{{ item.slug }}" {{ boost }} class="link">{{ item.title }}</a>{{ ", " if not loop.last }}{% endfor %}
             </p>
           {% endif %}
         </div>
@@ -59,9 +59,9 @@
         </div>
       {% else %}
         {# Checked against its published checksum by the content loader. #}
-        <div class="lesson-content mt-8">{{ content | safe }}</div>
+        <div class="lesson-content mt-8" {{ boost }}>{{ content | safe }}</div>
       {% endif %}
-      <nav aria-label="Lessons" class="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
+      <nav aria-label="Lessons" {{ boost }} class="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
         {% if view.previous %}
           <a href="/lessons/{{ view.previous.slug }}" rel="prev"><span class="block text-sm text-muted">Previous</span><span class="link">{{ view.previous.title }}</span></a>
         {% endif %}
