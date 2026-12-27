@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Support the school{% endblock %}
+{% block content %}
+  <article class="max-w-[72ch] min-w-0">
+    <h1 class="page-title">Help keep this school free</h1>
+    <p class="mt-6 text-lg">Every lesson here is free, for everyone, with no ads. If the school has helped you, you can help it reach the next person.</p>
+
+    <section aria-labelledby="give" class="mt-8 rounded-lg bg-surface p-6 sm:p-8">
+      <h2 id="give" class="text-xl font-semibold tracking-tight">Give any amount</h2>
+      <p class="mt-2">Small gifts matter. They pay for the server, the web address and the time it takes to write and improve lessons.</p>
+      <p class="mt-5"><a href="{{ support_url }}" class="button" rel="noopener"><span class="mr-1.5">{% include "partials/heart.html" %}</span>Support the school</a></p>
+      <p class="mt-3 text-sm text-muted">This opens {{ support_host }}, which handles the payment. This site never sees your payment details.</p>
+    </section>
+
+    <section aria-labelledby="promise" class="mt-10">
+      <h2 id="promise" class="text-xl font-semibold tracking-tight">Nothing is held back</h2>
+      <p class="mt-2">Learners who give and learners who do not get exactly the same lessons. Please give only if you can afford it.</p>
+    </section>
+
+    <section aria-labelledby="other" class="mt-10">
+      <h2 id="other" class="text-xl font-semibold tracking-tight">Other ways to help</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <li>Tell a friend, a teacher or a study group about the school.</li>
+        <li>Share your solution to a project, so that others can learn from it.</li>
+        {% if curriculum_repository %}
+          <li><a href="https://github.com/{{ curriculum_repository }}" class="link" rel="noopener">Correct or improve a lesson</a> on GitHub.</li>
+        {% endif %}
+      </ul>
+    </section>
+  </article>
+{% endblock %}

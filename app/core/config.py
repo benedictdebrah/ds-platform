@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     email_from: EmailStr | None = None
 
+    # Where people can give money. Without it, the support page is hidden.
+    support_url: AnyHttpUrl | None = None
+
     # The only repository whose signed publishing notices are accepted.
     curriculum_repository: str | None = None
     webhook_secret: SecretStr | None = None
@@ -88,6 +91,13 @@ class Settings(BaseSettings):
     def require_async_driver(cls, value: PostgresDsn) -> PostgresDsn:
         if value.scheme != "postgresql+asyncpg":
             raise ValueError("must use the postgresql+asyncpg:// scheme")
+        return value
+
+    @field_validator("support_url")
+    @classmethod
+    def require_https(cls, value: AnyHttpUrl | None) -> AnyHttpUrl | None:
+        if value is not None and value.scheme != "https":
+            raise ValueError("must start with https://")
         return value
 
     @model_validator(mode="after")

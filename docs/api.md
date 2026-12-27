@@ -25,6 +25,7 @@ Errors are JSON with a `detail` field.
 |---|---|---|
 | `GET /` | List the learning paths | |
 | `GET /about` | Show the page about the project | |
+| `GET /support` | Show how to support the project, if a link is configured | |
 | `GET /paths/{path}` | Show a path and its courses | |
 | `GET /paths/{path}/{course}` | Show a course and its lessons | |
 | `GET /lessons/{lesson}` | Show a lesson | |
@@ -37,6 +38,11 @@ Errors are JSON with a `detail` field.
 | `GET`, `POST /login` | Log in | |
 | `POST /logout` | End the session | |
 | `GET /account` | Show the account | Yes |
+| `POST /account/email` | Correct an email address that is not confirmed yet | Yes |
+| `POST /account/verification` | Send another confirmation link | Yes |
+| `GET`, `POST /verify-email` | Confirm an email address | Yes |
+| `GET`, `POST /password-reset` | Ask for a link to choose a new password | |
+| `GET`, `POST /password-reset/new` | Choose the new password | |
 | `POST /auth/github`, `GET /auth/github/callback` | Log in with GitHub, or connect it | |
 | `GET /static/...` | Styles, scripts and browser libraries | |
 

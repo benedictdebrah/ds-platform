@@ -55,6 +55,9 @@ async def dashboard(request: Request, session: SessionDep, user: CurrentUserDep)
         user,
         started=[path for path in paths if path.overall.completed],
         others=[path for path in paths if not path.overall.completed],
+        finished_courses=sum(
+            course.is_complete for path in paths for course in path.courses.values()
+        ),
         submissions=await progress.list_submissions(session, user),
     )
 

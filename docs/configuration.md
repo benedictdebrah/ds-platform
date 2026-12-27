@@ -27,6 +27,7 @@ names the setting without showing its value.
 | `SMTP_SECURITY` | | `starttls` | `starttls`, `tls` (usually port 465), or `none` for a local test server |
 | `SMTP_USERNAME` | If the server needs a login | | |
 | `SMTP_PASSWORD` | If the server needs a login | | |
+| `SUPPORT_URL` | For donations | | Your `https` page at a donation service. Without it, the support page and every link to it are hidden. |
 | `REDIS_URL` | | | Reserved. Not used yet. |
 
 Settings that belong together must be set together: the two for publishing, the two for GitHub,

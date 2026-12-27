@@ -11,6 +11,9 @@
     {% else %}
       <p class="mt-8 text-muted">This page has not been written yet.</p>
     {% endif %}
+    {% if support_enabled %}
+      <p class="mt-10"><a href="/support" class="link">{% include "partials/heart.html" %} Help keep this school free</a></p>
+    {% endif %}
     {% if edit_url %}
       <p class="mt-10 text-sm text-muted">Found a mistake? <a href="{{ edit_url }}" class="link" rel="noopener">Edit this page</a> on GitHub.</p>
     {% endif %}

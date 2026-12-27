@@ -34,6 +34,12 @@ def test_synchronous_database_driver_is_rejected(monkeypatch: pytest.MonkeyPatch
         load(monkeypatch, DATABASE_URL="postgresql://user:hunter2@localhost/db")
 
 
+@pytest.mark.parametrize("url", ["http://donate.example", "javascript:alert(1)"])
+def test_support_link_must_be_https(monkeypatch: pytest.MonkeyPatch, url: str) -> None:
+    with pytest.raises(ValidationError, match="support_url"):
+        load(monkeypatch, SUPPORT_URL=url)
+
+
 def test_validation_errors_do_not_reveal_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValidationError) as caught:
         load(monkeypatch, DATABASE_URL="postgresql://user:hunter2@localhost/db")

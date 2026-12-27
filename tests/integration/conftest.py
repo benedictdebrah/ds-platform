@@ -91,13 +91,24 @@ async def database(migrated_database_url: str) -> AsyncIterator[Database]:
 
 
 @pytest.fixture
+def site_settings() -> dict[str, str]:
+    """Override this to change the settings of the site."""
+    return {}
+
+
+@pytest.fixture
 async def site(
-    client_for: ClientFactory, migrated_database_url: str, database: Database, tmp_path: Path
+    client_for: ClientFactory,
+    migrated_database_url: str,
+    database: Database,
+    tmp_path: Path,
+    site_settings: dict[str, str],
 ) -> AsyncIterator[Site]:
     async with client_for(
         migrated_database_url,
         content_dir=tmp_path,
         curriculum_repository="ada/lessons",
         webhook_secret="0123456789abcdef" * 4,
+        **site_settings,
     ) as client:
         yield Site(client, database, tmp_path)

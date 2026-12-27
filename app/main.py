@@ -15,7 +15,7 @@ from app.core.database import Database
 from app.core.headers import RevalidatedStaticFiles, SecurityHeadersMiddleware
 from app.core.logs import hide_link_tokens
 from app.core.templating import SITE_NAME, render
-from app.routers import auth, curriculum, email_links, health, progress, webhooks
+from app.routers import auth, curriculum, email_links, health, progress, support, webhooks
 from app.services.content_loader import ContentLoader
 from app.services.github import create_github
 from app.services.mail import create_mailer
@@ -69,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(email_links.router)
     app.include_router(health.router)
     app.include_router(progress.router)
+    app.include_router(support.router)
     app.include_router(webhooks.router)
     if not (app_settings.static_dir / "app.css").is_file():
         logger.warning("Styles are missing. Run: python scripts/build_assets.py")

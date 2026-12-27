@@ -36,6 +36,12 @@
       {% endfor %}
     </section>
   {% endif %}
+  {% if support_enabled and finished_courses %}
+    <aside aria-label="Support the school" class="mt-8 rounded-lg bg-surface p-5 sm:p-6">
+      <p class="font-medium">You have finished {{ "a whole course" if finished_courses == 1 else finished_courses ~ " courses" }}. Well done!</p>
+      <p class="mt-1 text-muted">If it was useful, you can help keep the school free for the next learner. <a href="/support" class="link whitespace-nowrap">{% include "partials/heart.html" %} Support the school</a></p>
+    </aside>
+  {% endif %}
   {% if others %}
     <section aria-labelledby="start" class="mt-10">
       <h2 id="start" class="text-xl font-semibold tracking-tight">{{ "Start another path" if started else "Choose a path to start" }}</h2>

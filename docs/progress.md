@@ -15,6 +15,8 @@
   tested against a simulated GitHub only. See [authentication.md](authentication.md).
 - **Account email.** Password reset and email verification through any SMTP provider. Tested against a
   simulated mail server only. See [authentication.md](authentication.md#setting-up-email).
+- **Financial support.** An optional page that leads to a donation service, with a mention on the
+  dashboard after a learner finishes a course. Its text is in `app/templates/support.html`.
 - **Lesson delivery.** Path, course and lesson pages, local and S3-compatible storage, an in-memory
   cache, and equations and interactive charts. S3 is tested against a simulated server only. See
   [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
@@ -49,6 +51,7 @@
 | Refuse cross-site requests by browser headers instead of form tokens | It covers every form and HTMX request, including login, and cannot be forgotten. |
 | Never join accounts by matching email | Accounts work before their address is verified, so joining could give away an account. |
 | Verifying an email address is optional | Learners can start at once, and a mail problem locks nobody out. |
+| Donations happen at an external service | The platform never handles payments, and any service can be used. |
 | Send email over SMTP | Every provider supports it, so changing provider only changes settings. |
 | Relationships never load implicitly | Asynchronous sessions cannot do it, so queries state what they need. |
 | Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |

@@ -36,6 +36,7 @@ def render(
             "user": user,
             "status_code": status_code,
             "email_enabled": request.app.state.mailer is not None,
+            "support_enabled": request.app.state.settings.support_url is not None,
             **context,
         },
         status_code=status_code,

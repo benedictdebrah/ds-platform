@@ -18,6 +18,8 @@
       <nav aria-label="Main" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <a href="/" class="mr-auto font-semibold tracking-tight">{{ site_name }}</a>
         <a href="/about" class="link">About</a>
+        {# Phones have no room here. The footer has the same link. #}
+        {% if support_enabled %}<a href="/support" class="link hidden sm:inline">Support</a>{% endif %}
         {% block account_links %}
           {% if user %}
             <a href="/dashboard" class="link">Dashboard</a>
@@ -36,6 +38,7 @@
     <footer class="border-t border-line">
       <p class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted sm:px-6">
         Free and open source. Lessons are shared under CC BY-SA 4.0.
+        {% if support_enabled %}<a href="/support" class="link whitespace-nowrap">{% include "partials/heart.html" %} Support the school</a>{% endif %}
       </p>
     </footer>
   </body>
