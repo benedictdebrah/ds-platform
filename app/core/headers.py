@@ -22,7 +22,7 @@ CONTENT_SECURITY_POLICY = "; ".join(
 )
 
 # FastAPI's interactive documentation loads its scripts from another site.
-DOCUMENTATION_PATHS = frozenset({"/docs", "/redoc"})
+DOCUMENTATION_PATH = "/docs"
 
 
 class SecurityHeadersMiddleware:
@@ -39,7 +39,7 @@ class SecurityHeadersMiddleware:
                 headers = MutableHeaders(scope=message)
                 headers["X-Content-Type-Options"] = "nosniff"
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-                if scope["path"] not in DOCUMENTATION_PATHS:
+                if scope["path"] != DOCUMENTATION_PATH:
                     headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
             await send(message)
 

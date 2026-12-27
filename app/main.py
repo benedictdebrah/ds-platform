@@ -44,7 +44,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await database.dispose()
 
-    app = FastAPI(title="Data Science Learning Platform", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Data Science Learning Platform",
+        version="0.1.0",
+        lifespan=lifespan,
+        # These pages run scripts from another site, which must not reach learners' accounts.
+        docs_url=None if app_settings.is_production else "/docs",
+        redoc_url=None,
+    )
     app.state.settings = app_settings
     app.state.storage = create_storage(app_settings)
     app.state.content = ContentLoader(app.state.storage)

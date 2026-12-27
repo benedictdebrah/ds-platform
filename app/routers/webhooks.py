@@ -1,9 +1,9 @@
 """Signed notifications from the curriculum publishing workflow."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.auth import SettingsDep
 from app.core.database import SessionDep
@@ -55,7 +55,27 @@ async def verified_notice(
     return notice
 
 
-@router.post("/curriculum")
+class Problem(BaseModel):
+    detail: str
+
+
+# The body is read by hand to check its signature first, so it has to be described here.
+DOCUMENTATION: dict[str, Any] = {
+    "requestBody": {
+        "required": True,
+        "content": {"application/json": {"schema": PublicationNotice.model_json_schema()}},
+    }
+}
+RESPONSES: dict[int | str, dict[str, Any]] = {
+    401: {"model": Problem, "description": "The signature is missing or wrong"},
+    403: {"model": Problem, "description": "The repository is not allowed to publish"},
+    413: {"model": Problem, "description": "The payload is too large"},
+    422: {"model": Problem, "description": "The payload or published files are invalid"},
+    503: {"model": Problem, "description": "Publishing is off, or storage is unreachable"},
+}
+
+
+@router.post("/curriculum", responses=RESPONSES, openapi_extra=DOCUMENTATION)
 async def curriculum_published(
     notice: Annotated[PublicationNotice, Depends(verified_notice)],
     session: SessionDep,
