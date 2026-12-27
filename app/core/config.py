@@ -50,6 +50,14 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.environment is Environment.PRODUCTION
 
+    @property
+    def origin(self) -> str:
+        """The site's origin, written as browsers send it."""
+        url = self.app_url
+        default_port = 443 if url.scheme == "https" else 80
+        port = "" if url.port in (None, default_port) else f":{url.port}"
+        return f"{url.scheme}://{url.host}{port}"
+
     @field_validator("database_url")
     @classmethod
     def require_async_driver(cls, value: PostgresDsn) -> PostgresDsn:

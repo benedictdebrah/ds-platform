@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from pathlib import Path as FilePath
 
-import httpx
+import httpx2
 import pytest
 from pydantic import SecretStr
 from sqlalchemy import func, select
@@ -21,7 +21,7 @@ SECRET = "webhook-secret"
 @pytest.fixture
 async def client(
     client_for: ClientFactory, migrated_database_url: str, tmp_path: FilePath
-) -> AsyncIterator[httpx.AsyncClient]:
+) -> AsyncIterator[httpx2.AsyncClient]:
     settings = {
         "curriculum_repository": REPOSITORY,
         "webhook_secret": SecretStr(SECRET),
@@ -31,7 +31,7 @@ async def client(
         yield client
 
 
-async def send(client: httpx.AsyncClient, body: bytes, secret: str = SECRET) -> httpx.Response:
+async def send(client: httpx2.AsyncClient, body: bytes, secret: str = SECRET) -> httpx2.Response:
     headers = {"X-Hub-Signature-256": sign_webhook(secret, body)}
     return await client.post(URL, content=body, headers=headers)
 
@@ -43,7 +43,7 @@ async def count(database: Database, model: type[Lesson | CurriculumSync]) -> int
 
 
 async def test_signed_notice_is_applied_and_repeatable(
-    client: httpx.AsyncClient, database: Database, tmp_path: FilePath
+    client: httpx2.AsyncClient, database: Database, tmp_path: FilePath
 ) -> None:
     body = publish(tmp_path, sample_manifest(), 1).model_dump_json().encode()
 
@@ -57,7 +57,7 @@ async def test_signed_notice_is_applied_and_repeatable(
 
 
 async def test_unsigned_and_wrongly_signed_notices_are_rejected(
-    client: httpx.AsyncClient, database: Database, tmp_path: FilePath
+    client: httpx2.AsyncClient, database: Database, tmp_path: FilePath
 ) -> None:
     body = publish(tmp_path, sample_manifest(), 1).model_dump_json().encode()
 
@@ -72,14 +72,14 @@ async def test_unsigned_and_wrongly_signed_notices_are_rejected(
     assert await count(database, CurriculumSync) == 0
 
 
-async def test_signature_is_checked_before_the_payload(client: httpx.AsyncClient) -> None:
+async def test_signature_is_checked_before_the_payload(client: httpx2.AsyncClient) -> None:
     assert (await send(client, b"not json", secret="guess")).status_code == 401
     assert (await send(client, b"not json")).status_code == 422
     assert (await send(client, b"{}")).status_code == 422
 
 
 async def test_other_repositories_cannot_publish(
-    client: httpx.AsyncClient, database: Database, tmp_path: FilePath
+    client: httpx2.AsyncClient, database: Database, tmp_path: FilePath
 ) -> None:
     notice = publish(tmp_path, sample_manifest(), 1)
     body = notice.model_copy(update={"repository": "example/fork"}).model_dump_json().encode()
@@ -89,7 +89,7 @@ async def test_other_repositories_cannot_publish(
 
 
 async def test_unusable_revision_is_explained(
-    client: httpx.AsyncClient, database: Database, tmp_path: FilePath
+    client: httpx2.AsyncClient, database: Database, tmp_path: FilePath
 ) -> None:
     manifest = sample_manifest()
     manifest["paths"][0]["slug"] = "Not A Slug"
@@ -101,7 +101,7 @@ async def test_unusable_revision_is_explained(
     assert await count(database, Lesson) == 0
 
 
-async def test_oversized_payload_is_refused(client: httpx.AsyncClient) -> None:
+async def test_oversized_payload_is_refused(client: httpx2.AsyncClient) -> None:
     assert (await send(client, b" " * 20_000)).status_code == 413
 
 
