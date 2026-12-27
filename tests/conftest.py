@@ -1,6 +1,7 @@
 import os
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from typing import Any, Protocol
 
 import httpx
 import pytest
@@ -9,7 +10,11 @@ from pydantic import PostgresDsn, SecretStr
 from app.core.config import Environment, Settings
 from app.main import create_app
 
-ClientFactory = Callable[[str], AbstractAsyncContextManager[httpx.AsyncClient]]
+
+class ClientFactory(Protocol):
+    def __call__(
+        self, database_url: str, **settings: Any
+    ) -> AbstractAsyncContextManager[httpx.AsyncClient]: ...
 
 
 @pytest.fixture(autouse=True)
@@ -24,14 +29,15 @@ def client_for() -> ClientFactory:
     """Build a client for an application using the given database, running its lifespan."""
 
     @asynccontextmanager
-    async def build(database_url: str) -> AsyncIterator[httpx.AsyncClient]:
-        settings = Settings(
+    async def build(database_url: str, **settings: Any) -> AsyncIterator[httpx.AsyncClient]:
+        app_settings = Settings(
             _env_file=None,
             environment=Environment.TEST,
             secret_key=SecretStr("test-secret"),
             database_url=PostgresDsn(database_url),
+            **settings,
         )
-        app = create_app(settings)
+        app = create_app(app_settings)
         transport = httpx.ASGITransport(app=app)
         async with (
             app.router.lifespan_context(app),
