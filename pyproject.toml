@@ -6,6 +6,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.14,<2",
     "asyncpg>=0.30,<1",
     "fastapi>=0.115,<1",
     "pydantic>=2.10,<3",
@@ -44,6 +45,10 @@ select = ["ASYNC", "B", "E", "F", "I", "N", "RUF", "S", "SIM", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.isort]
+# The local alembic/ directory holds migrations; imports refer to the package.
+known-third-party = ["alembic"]
 
 [tool.mypy]
 strict = true
