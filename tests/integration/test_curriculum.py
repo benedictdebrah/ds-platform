@@ -170,7 +170,7 @@ async def test_other_published_files_are_not_served(site: Site) -> None:
 
 
 async def test_unknown_pages_are_explained(site: Site) -> None:
-    for url in ("/lessons/none", "/paths/none", "/paths/none/none", "/none"):
+    for url in ("/lessons/none", "/lessons/%00", "/paths/%00", "/paths/none/none", "/none"):
         response = await site.get(url)
         assert response.status_code == 404, url
         assert "Page not found" in response.text

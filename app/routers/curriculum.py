@@ -10,6 +10,7 @@ from fastapi.responses import RedirectResponse
 from app.core.auth import OptionalUserDep, SettingsDep
 from app.core.database import SessionDep
 from app.core.templating import render
+from app.routers.parameters import Slug
 from app.schemas.manifest import SEGMENT
 from app.services import curriculum, progress
 from app.services.content_loader import ContentUnavailableError, LoaderDep, load_lesson
@@ -46,7 +47,7 @@ async def home(request: Request, session: SessionDep, user: OptionalUserDep) -> 
 
 @router.get("/paths/{slug}")
 async def show_path(
-    slug: str, request: Request, session: SessionDep, user: OptionalUserDep
+    slug: Slug, request: Request, session: SessionDep, user: OptionalUserDep
 ) -> Response:
     path = await curriculum.find_path(session, slug)
     if path is None:
@@ -63,7 +64,7 @@ async def show_path(
 
 @router.get("/paths/{path_slug}/{slug}")
 async def show_course(
-    path_slug: str, slug: str, request: Request, session: SessionDep, user: OptionalUserDep
+    path_slug: Slug, slug: Slug, request: Request, session: SessionDep, user: OptionalUserDep
 ) -> Response:
     course = await curriculum.find_course(session, path_slug, slug)
     if course is None:
@@ -74,7 +75,7 @@ async def show_course(
 
 @router.get("/lessons/{slug}")
 async def show_lesson(
-    slug: str,
+    slug: Slug,
     request: Request,
     session: SessionDep,
     user: OptionalUserDep,

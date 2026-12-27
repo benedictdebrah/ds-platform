@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUserDep, OptionalUserDep
 from app.core.database import SessionDep
 from app.core.templating import is_partial, render
+from app.routers.parameters import Slug
 from app.schemas.forms import field_errors
 from app.schemas.progress import FIELD_MESSAGES, Submission
 from app.services import curriculum, progress
@@ -60,7 +61,7 @@ async def dashboard(request: Request, session: SessionDep, user: CurrentUserDep)
 
 @router.post("/lessons/{slug}/completion")
 async def change_completion(
-    slug: str,
+    slug: Slug,
     request: Request,
     session: SessionDep,
     user: CurrentUserDep,
@@ -83,7 +84,7 @@ async def change_completion(
 
 @router.post("/lessons/{slug}/submission")
 async def submit_project(
-    slug: str,
+    slug: Slug,
     request: Request,
     session: SessionDep,
     user: CurrentUserDep,
@@ -123,7 +124,7 @@ async def submit_project(
 
 @router.get("/lessons/{slug}/solutions")
 async def show_solutions(
-    slug: str,
+    slug: Slug,
     request: Request,
     session: SessionDep,
     user: OptionalUserDep,
