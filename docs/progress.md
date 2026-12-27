@@ -16,13 +16,14 @@
 - **Lesson delivery.** Path, course and lesson pages, local and S3-compatible storage, an in-memory
   cache, and equations and interactive charts. S3 is tested against a simulated server only. See
   [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
+- **Learner progress.** Lesson completion, course and path progress, a dashboard, and project
+  submissions that can be shared. See [learner-progress.md](learner-progress.md).
 
 ## Next
 
-1. Learner progress and project submissions
-2. Curriculum repository and publishing workflow
-3. End-to-end checks
-4. Full documentation
+1. Curriculum repository and publishing workflow
+2. End-to-end checks
+3. Full documentation
 
 ## Decisions
 
@@ -44,12 +45,15 @@
 | Lessons cannot run scripts, and charts are data | A mistake in a lesson cannot affect a learner's account. |
 | Self-hosted libraries with fixed checksums | Pages need no third-party servers, and builds need no Node.js. |
 | Cache lessons in memory without expiry | Published files never change, so a cached copy is never out of date. |
+| Requests state the wanted completion instead of switching it | Repeated clicks and retries cannot undo progress. |
 | MIT for code, CC BY-SA 4.0 for curriculum | Open reuse of the application, with share-alike lessons. |
 
 ## Known issues
 
 - Login attempts are not limited, and there is no email verification or password reset. See
   [authentication.md](authentication.md#before-a-public-launch).
+- Learners can make a submission private but not delete it, and shared links are not moderated.
+- Submitting a project needs JavaScript. Marking lessons complete does not.
 - Redis settings are validated but not used. Each process has its own cache.
 - Lessons are checked against their published checksums, but images and data files are not.
 - Collapsible Quarto callouts lose their collapsing when rendered without a theme. The curriculum

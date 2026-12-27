@@ -3,12 +3,13 @@
 An open-source, self-paced data science learning platform. This repository holds the web
 application. Lessons live in a separate `ds-curriculum` repository.
 
-The project is at an early stage. It has accounts, synchronizes a curriculum and shows its lessons, but
-does not record learners' progress yet.
+The project is at an early stage. Learners can create accounts, follow lessons, track their
+progress and submit projects. The curriculum repository and its publishing workflow do not exist yet.
 
 - [Progress](docs/progress.md): what works and what comes next
 - [Database](docs/database.md): schema and migrations
 - [Authentication](docs/authentication.md): accounts, protected routes and GitHub login
+- [Learner progress](docs/learner-progress.md): completion, progress and project submissions
 - [Curriculum publishing](docs/curriculum-publishing.md): manifest format and signed webhook
 
 ## Requirements

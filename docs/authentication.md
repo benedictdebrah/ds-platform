@@ -25,8 +25,8 @@ from app.core.auth import CurrentUserDep, OptionalUserDep
 async def progress(user: CurrentUserDep) -> Response: ...
 ```
 
-Anonymous visitors are sent to the login page and returned afterwards. HTMX requests load the login
-page, and other requests get status 401. Use `OptionalUserDep` for pages that everyone can see.
+Anonymous visitors are sent to the login page and returned afterwards, also when an HTMX request finds
+that their session has ended. Other requests get status 401. Use `OptionalUserDep` for pages that everyone can see.
 
 Always take the user from this dependency, never from a form field or URL. Pages that show the
 current user must be rendered with `render`, which prevents caching.
