@@ -18,12 +18,14 @@
   [curriculum-publishing.md](curriculum-publishing.md#what-lessons-can-contain).
 - **Learner progress.** Lesson completion, course and path progress, a dashboard, and project
   submissions that can be shared. See [learner-progress.md](learner-progress.md).
+- **Curriculum repository.** `ds-curriculum` holds four lessons in Python, build and publishing
+  tools, and a GitHub Actions workflow. Lesson pages link to their source on GitHub. Publishing is
+  tested locally, not on GitHub yet.
 
 ## Next
 
-1. Curriculum repository and publishing workflow
-2. End-to-end checks
-3. Full documentation
+1. End-to-end checks
+2. Full documentation
 
 ## Decisions
 
@@ -46,6 +48,8 @@
 | Self-hosted libraries with fixed checksums | Pages need no third-party servers, and builds need no Node.js. |
 | Cache lessons in memory without expiry | Published files never change, so a cached copy is never out of date. |
 | Requests state the wanted completion instead of switching it | Repeated clicks and retries cannot undo progress. |
+| The curriculum repository imports this repository's manifest rules | A manifest that passes there is accepted here. |
+| Lessons use Python only | One language keeps lessons, builds and contributions simple. |
 | MIT for code, CC BY-SA 4.0 for curriculum | Open reuse of the application, with share-alike lessons. |
 
 ## Known issues
@@ -56,7 +60,7 @@
 - Submitting a project needs JavaScript. Marking lessons complete does not.
 - Redis settings are validated but not used. Each process has its own cache.
 - Lessons are checked against their published checksums, but images and data files are not.
-- Collapsible Quarto callouts lose their collapsing when rendered without a theme. The curriculum
-  repository needs a filter that writes `<details>` elements.
+- The publishing workflow reads the manifest rules from this repository's `main` branch, so they must
+  be merged there first.
 - Published revisions are never deleted from storage.
 - There is no continuous integration workflow for this repository yet.

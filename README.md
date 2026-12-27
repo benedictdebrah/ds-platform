@@ -4,7 +4,7 @@ An open-source, self-paced data science learning platform. This repository holds
 application. Lessons live in a separate `ds-curriculum` repository.
 
 The project is at an early stage. Learners can create accounts, follow lessons, track their
-progress and submit projects. The curriculum repository and its publishing workflow do not exist yet.
+progress and submit projects.
 
 - [Progress](docs/progress.md): what works and what comes next
 - [Database](docs/database.md): schema and migrations

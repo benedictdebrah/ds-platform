@@ -3,6 +3,9 @@
 The curriculum repository renders lessons, uploads them as one revision, then sends this
 application a signed notice. The application checks the revision and updates its database.
 
+The `ds-curriculum` repository contains the tools and the GitHub Actions workflow that do this. They
+import the rules in `app/schemas/`, so changes there affect both repositories.
+
 ## Manifest
 
 `curriculum_manifest.yaml` defines the curriculum as paths, courses, sections and lessons. See the
@@ -75,6 +78,7 @@ format:
   </div>
   ```
 
+- **Callouts** are `<div class="callout">` elements, or `<details>` when they are collapsible.
 - **Images and CSV files** are published in the same revision and linked with relative paths. Other
   file types are not served.
 - **Links to other lessons** can use the relative path of their `.qmd` or `.html` file.
