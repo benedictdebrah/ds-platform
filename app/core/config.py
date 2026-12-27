@@ -1,0 +1,82 @@
+"""Application settings, read from environment variables and an optional .env file."""
+
+from enum import StrEnum
+from typing import Self
+
+from pydantic import AnyHttpUrl, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+MIN_PRODUCTION_SECRET_LENGTH = 32
+
+
+class Environment(StrEnum):
+    DEVELOPMENT = "development"
+    TEST = "test"
+    PRODUCTION = "production"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_ignore_empty=True,
+        extra="ignore",
+        # Validation errors must not echo secrets into logs.
+        hide_input_in_errors=True,
+    )
+
+    environment: Environment = Environment.DEVELOPMENT
+    app_url: AnyHttpUrl = AnyHttpUrl("http://localhost:8000")
+    secret_key: SecretStr
+    database_url: PostgresDsn
+
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+
+    webhook_secret: SecretStr | None = None
+
+    storage_endpoint_url: AnyHttpUrl | None = None
+    storage_access_key_id: str | None = None
+    storage_secret_access_key: SecretStr | None = None
+    storage_bucket: str | None = None
+
+    redis_url: RedisDsn | None = None
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment is Environment.PRODUCTION
+
+    @field_validator("database_url")
+    @classmethod
+    def require_async_driver(cls, value: PostgresDsn) -> PostgresDsn:
+        if value.scheme != "postgresql+asyncpg":
+            raise ValueError("must use the postgresql+asyncpg:// scheme")
+        return value
+
+    @model_validator(mode="after")
+    def require_complete_groups(self) -> Self:
+        groups = (
+            ("github_client_id", "github_client_secret"),
+            (
+                "storage_endpoint_url",
+                "storage_access_key_id",
+                "storage_secret_access_key",
+                "storage_bucket",
+            ),
+        )
+        for names in groups:
+            missing = [name for name in names if getattr(self, name) is None]
+            if missing and len(missing) < len(names):
+                raise ValueError(f"incomplete configuration, also set: {', '.join(missing)}")
+        return self
+
+    @model_validator(mode="after")
+    def require_safe_production_values(self) -> Self:
+        if not self.is_production:
+            return self
+        if len(self.secret_key.get_secret_value()) < MIN_PRODUCTION_SECRET_LENGTH:
+            raise ValueError(
+                f"secret_key needs at least {MIN_PRODUCTION_SECRET_LENGTH} characters in production"
+            )
+        if self.app_url.scheme != "https":
+            raise ValueError("app_url must use https in production")
+        return self
