@@ -10,7 +10,7 @@ _SLUG = re.compile(r"[a-z0-9-]+")
 
 
 def _possible_slug(value: str) -> str:
-    """Answer "not found" for text no slug can have, some of which PostgreSQL would refuse."""
+    """Answer "not found" for text no slug can have."""
     if not _SLUG.fullmatch(value):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     return value

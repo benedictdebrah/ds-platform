@@ -3,7 +3,6 @@
 import logging
 from typing import Literal
 
-from asyncpg import PostgresError
 from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
@@ -35,7 +34,7 @@ async def readiness(database: DatabaseDep, response: Response) -> Readiness:
     """Report whether the application can reach its database."""
     try:
         await database.ping()
-    except (SQLAlchemyError, PostgresError, OSError) as error:
+    except (SQLAlchemyError, OSError) as error:
         # TimeoutError is an OSError. Log the type only: messages can contain credentials.
         logger.warning("Database readiness check failed: %s", type(error).__name__)
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE

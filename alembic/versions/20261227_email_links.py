@@ -16,9 +16,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "users", sa.Column("email_verified_at", sa.DateTime(timezone=True), nullable=True)
-    )
+    op.add_column("users", sa.Column("email_verified_at", sa.DateTime(), nullable=True))
     # Accounts without a password were created from an address that GitHub had verified.
     op.execute("UPDATE users SET email_verified_at = created_at WHERE hashed_password IS NULL")
     op.create_table(
@@ -40,11 +38,10 @@ def upgrade() -> None:
         sa.Column("email", sa.String(length=254), nullable=False),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
-        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("expires_at", sa.DateTime(), nullable=False),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.ForeignKeyConstraint(
             ["user_id"],

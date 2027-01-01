@@ -31,7 +31,10 @@ COPY alembic ./alembic
 COPY app ./app
 COPY --from=assets /srv/var/static ./var/static
 
-RUN useradd --system --no-create-home platform
+# The database. Mount a volume here, or it disappears with the container.
+RUN useradd --system --no-create-home platform \
+    && mkdir -p var/data \
+    && chown platform var/data
 USER platform
 
 EXPOSE 8000

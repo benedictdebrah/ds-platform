@@ -7,13 +7,14 @@ from typing import Self
 from pydantic import (
     AnyHttpUrl,
     EmailStr,
-    PostgresDsn,
     RedisDsn,
     SecretStr,
     field_validator,
     model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 MIN_PRODUCTION_SECRET_LENGTH = 32
 
@@ -42,7 +43,7 @@ class Settings(BaseSettings):
     environment: Environment = Environment.DEVELOPMENT
     app_url: AnyHttpUrl = AnyHttpUrl("http://localhost:8000")
     secret_key: SecretStr
-    database_url: PostgresDsn
+    database_url: str
 
     github_client_id: str | None = None
     github_client_secret: SecretStr | None = None
@@ -88,9 +89,15 @@ class Settings(BaseSettings):
 
     @field_validator("database_url")
     @classmethod
-    def require_async_driver(cls, value: PostgresDsn) -> PostgresDsn:
-        if value.scheme != "postgresql+asyncpg":
-            raise ValueError("must use the postgresql+asyncpg:// scheme")
+    def require_sqlite_file(cls, value: str) -> str:
+        try:
+            url = make_url(value)
+        except ArgumentError:
+            url = None
+        if url is None or url.drivername != "sqlite+aiosqlite" or not url.database:
+            raise ValueError("must be sqlite+aiosqlite:/// followed by the path of a file")
+        if url.database == ":memory:":
+            raise ValueError("must name a file, because each connection would get its own memory")
         return value
 
     @field_validator("support_url")

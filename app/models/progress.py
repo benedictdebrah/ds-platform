@@ -37,8 +37,8 @@ class ProjectSubmission(Base):
         UniqueConstraint("user_id", "lesson_id"),
         Index(None, "lesson_id", "created_at"),
         # These become links on public pages, so other schemes such as javascript: are refused.
-        CheckConstraint("repo_url ~ '^https://'", name="repo_url_https"),
-        CheckConstraint("notebook_or_demo_url ~ '^https://'", name="notebook_or_demo_url_https"),
+        CheckConstraint("repo_url GLOB 'https://*'", name="repo_url_https"),
+        CheckConstraint("notebook_or_demo_url GLOB 'https://*'", name="notebook_or_demo_url_https"),
     )
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))

@@ -3,7 +3,7 @@ from pydantic import ValidationError
 
 from app.core.config import Environment, Settings
 
-DATABASE_URL = "postgresql+asyncpg://user:hunter2@localhost/db"
+DATABASE_URL = "sqlite+aiosqlite:///var/data/platform.db"
 LONG_SECRET = "s" * 32
 
 
@@ -29,9 +29,19 @@ def test_required_settings_have_no_fallback(monkeypatch: pytest.MonkeyPatch, mis
         load(monkeypatch, **{missing: ""})
 
 
-def test_synchronous_database_driver_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    with pytest.raises(ValidationError, match=r"postgresql\+asyncpg"):
-        load(monkeypatch, DATABASE_URL="postgresql://user:hunter2@localhost/db")
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql+asyncpg://user@localhost/db",
+        "sqlite:///platform.db",
+        "sqlite+aiosqlite://",
+        "sqlite+aiosqlite:///:memory:",
+        "platform.db",
+    ],
+)
+def test_database_must_be_an_sqlite_file(monkeypatch: pytest.MonkeyPatch, url: str) -> None:
+    with pytest.raises(ValidationError, match="database_url"):
+        load(monkeypatch, DATABASE_URL=url)
 
 
 @pytest.mark.parametrize("url", ["http://donate.example", "javascript:alert(1)"])

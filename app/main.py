@@ -40,7 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        database = Database(str(app_settings.database_url))
+        database = Database(app_settings.database_url)
         app.state.database = database
         try:
             yield

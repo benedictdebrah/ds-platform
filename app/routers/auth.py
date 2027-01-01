@@ -18,7 +18,7 @@ from app.core.auth import (
     SettingsDep,
     safe_destination,
 )
-from app.core.database import SessionDep
+from app.core.database import SessionDep, begin_writing
 from app.core.security import new_token
 from app.core.templating import render
 from app.models import User
@@ -248,6 +248,7 @@ async def finish_github_login(
         if attempt.user_id is not None and (user is None or str(user.id) != attempt.user_id):
             raise accounts.GitHubLoginError("Log in again before connecting GitHub.")
         profile = await github.fetch_profile(code, attempt.code_verifier)
+        await begin_writing(session)
         if attempt.user_id is not None and user is not None:
             await accounts.connect_github(session, user, profile)
             await session.commit()

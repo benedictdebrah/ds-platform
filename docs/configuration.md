@@ -9,7 +9,7 @@ names the setting without showing its value.
 | `ENVIRONMENT` | | `development` | `development`, `test` or `production` |
 | `APP_URL` | In production | `http://localhost:8000` | Address that visitors use. Forms and GitHub login work only at this address. |
 | `SECRET_KEY` | Yes | | Protects GitHub login attempts |
-| `DATABASE_URL` | Yes | | Must start with `postgresql+asyncpg://` |
+| `DATABASE_URL` | Yes | | The database file: `sqlite+aiosqlite:///` and a path. Relative paths start at the working directory. Absolute ones have four slashes. |
 | `CURRICULUM_REPOSITORY` | For publishing | | The only `owner/name` that may publish. Also used for the edit links on lessons. |
 | `WEBHOOK_SECRET` | For publishing | | Shared with the publishing workflow |
 | `STORAGE_ENDPOINT_URL` | For S3 | | Address of the storage service |
@@ -40,5 +40,5 @@ email must be encrypted, and the interactive API page is switched off. Create a 
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-`POSTGRES_PASSWORD`, `POSTGRES_PORT`, `APP_PORT` and `REDIS_PORT` are read by Docker Compose, not by
-the application. Compose also sets its own `DATABASE_URL` and `CONTENT_DIR` inside the containers.
+`APP_PORT` and `REDIS_PORT` are read by Docker Compose, not by
+the application.

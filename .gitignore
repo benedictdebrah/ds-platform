@@ -18,12 +18,15 @@ dist/
 .coverage
 htmlcov/
 
-# Local rendered curriculum content and built styles. The empty folder is kept because Docker would
+# Local database, rendered curriculum content and built styles. The empty folders are kept because Docker would
 # otherwise create it as root, and then nobody else could publish to it.
 /var/*
 !/var/content/
 /var/content/*
 !/var/content/.gitkeep
+!/var/data/
+/var/data/*
+!/var/data/.gitkeep
 
 # Editors and operating systems
 .idea/

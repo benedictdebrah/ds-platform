@@ -3,7 +3,7 @@
 ## Completed
 
 - **Architecture plan.** Two repositories: this application and `ds-curriculum`.
-- **Platform foundation.** Validated settings, asynchronous PostgreSQL access, health endpoints,
+- **Platform foundation.** Validated settings, asynchronous SQLite access, health endpoints,
   Docker Compose, and unit and integration tests.
 - **Database schema.** Models, constraints and the initial migration, with tests that apply and
   reverse it, compare it with the models, and check that learner history is protected. See
@@ -41,6 +41,8 @@
 | Modular monolith | One deployable application is enough for the expected scope. |
 | Application factory | Importing the code needs no configuration, and tests can build isolated applications. |
 | Separate `/health` and `/health/ready` | A database outage should stop traffic, not restart the process. |
+| SQLite instead of a database server | Nothing to install or operate. The application then has to run on one server. |
+| Take the write lock at the start of requests that change something | Simultaneous changes wait for each other instead of failing halfway. |
 | Explicit commits | Services decide transaction boundaries. Uncommitted work is rolled back. |
 | Custom authentication with database sessions | Sessions can be revoked, and FastAPI-Users is in maintenance mode. |
 | Permanent `key` for each curriculum item | Renaming or reordering must not affect learner progress. |

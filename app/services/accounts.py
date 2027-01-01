@@ -9,17 +9,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.models import User, UserSession
+from app.models.base import utc_now
 from app.schemas.auth import Registration
 from app.services.github import GitHubProfile
 
 SESSION_LIFETIME = timedelta(days=30)
 USERNAME_ATTEMPTS = 5
 
-# Unique constraints, and the field each one protects.
+# What SQLite names when a value is taken, and the field it belongs to.
 UNIQUE_FIELDS = {
     "uq_users_email_lower": "email",
     "uq_users_username_lower": "username",
-    "uq_users_github_id": "github_id",
+    "users.github_id": "github_id",
 }
 
 
@@ -47,7 +48,7 @@ async def register(session: AsyncSession, registration: Registration) -> User:
 
 async def authenticate(session: AsyncSession, email: str, password: str) -> User | None:
     """Return the active account matching an email and password."""
-    # PostgreSQL text cannot contain null characters.
+    # SQLite's text functions stop at null characters.
     email = email.replace("\0", "")
     user = await session.scalar(select(User).where(func.lower(User.email) == func.lower(email)))
     valid, new_hash = await verify_password(password, user.hashed_password if user else None)
@@ -75,7 +76,7 @@ async def log_in_with_github(session: AsyncSession, profile: GitHubProfile) -> U
     for _ in range(USERNAME_ATTEMPTS):
         user = User(
             email=profile.email,
-            email_verified_at=func.now(),
+            email_verified_at=utc_now(),
             username=username,
             github_id=profile.id,
             avatar_url=profile.avatar_url,
@@ -114,7 +115,7 @@ async def connect_github(session: AsyncSession, user: User, profile: GitHubProfi
 def _trust_verified_email(user: User, profile: GitHubProfile) -> None:
     """GitHub only reports addresses it has verified, so the same one needs no second check."""
     if user.email_verified_at is None and (profile.email or "").lower() == user.email.lower():
-        user.email_verified_at = func.now()
+        user.email_verified_at = utc_now()
 
 
 async def change_unverified_email(
@@ -135,8 +136,8 @@ async def _save(session: AsyncSession, user: User) -> None:
             session.add(user)
             await session.flush()
     except IntegrityError as error:
-        for constraint, field in UNIQUE_FIELDS.items():
-            if constraint in str(error.orig):
+        for name, field in UNIQUE_FIELDS.items():
+            if name in str(error.orig):
                 raise AccountConflictError(field) from error
         raise
 
@@ -147,7 +148,7 @@ async def start_session(session: AsyncSession, user: User, previous: str | None)
         await end_session(session, previous)
     await session.execute(
         delete(UserSession).where(
-            UserSession.user_id == user.id, UserSession.expires_at <= func.now()
+            UserSession.user_id == user.id, UserSession.expires_at <= utc_now()
         )
     )
     token = new_token()
@@ -155,7 +156,7 @@ async def start_session(session: AsyncSession, user: User, previous: str | None)
         UserSession(
             user_id=user.id,
             token_hash=hash_token(token),
-            expires_at=func.now() + SESSION_LIFETIME,
+            expires_at=utc_now() + SESSION_LIFETIME,
         )
     )
     await session.flush()
@@ -172,7 +173,7 @@ async def find_session_user(session: AsyncSession, token: str) -> User | None:
         .join(User.sessions)
         .where(
             UserSession.token_hash == hash_token(token),
-            UserSession.expires_at > func.now(),
+            UserSession.expires_at > utc_now(),
             User.is_active,
         )
     )
