@@ -134,14 +134,14 @@ async def test_github_only_accounts_are_allowed_once(session: AsyncSession) -> N
     await session.flush()
 
     duplicate = User(email="b@example.org", username="b", github_id=2**40)
-    await assert_rejected(session, duplicate, "uq_users_github_id")
+    await assert_rejected(session, duplicate, "users.github_id")
 
 
 @pytest.mark.parametrize(
     ("values", "constraint"),
     [
-        ({"key": "mean"}, "uq_lessons_key"),
-        ({"slug": "mean"}, "uq_lessons_slug_active"),
+        ({"key": "mean"}, "lessons.key"),
+        ({"slug": "mean"}, "lessons.slug"),
         ({"position": -1}, "position_not_negative"),
         ({"estimated_minutes": 0}, "estimated_minutes_positive"),
     ],
@@ -162,7 +162,7 @@ async def test_only_one_active_path_is_the_default(session: AsyncSession) -> Non
     await session.flush()
 
     second = Path(key="b", slug="b", title="B", position=1, is_default=True)
-    await assert_rejected(session, second, "uq_paths_default_active")
+    await assert_rejected(session, second, "paths.is_default")
 
 
 async def test_archived_lesson_releases_its_slug_but_not_its_key(
@@ -172,7 +172,7 @@ async def test_archived_lesson_releases_its_slug_but_not_its_key(
     session.add(make_lesson(section, "new-mean", slug="mean"))
     await session.flush()
 
-    await assert_rejected(session, make_lesson(section, "mean", slug="other"), "uq_lessons_key")
+    await assert_rejected(session, make_lesson(section, "mean", slug="other"), "lessons.key")
 
 
 async def test_lesson_is_completed_at_most_once(
@@ -182,7 +182,7 @@ async def test_lesson_is_completed_at_most_once(
     await session.flush()
 
     duplicate = LessonCompletion(user_id=user.id, lesson_id=lesson.id)
-    await assert_rejected(session, duplicate, "uq_lesson_completions_user_id_lesson_id")
+    await assert_rejected(session, duplicate, "lesson_completions.user_id")
 
 
 @pytest.mark.parametrize(
@@ -210,7 +210,7 @@ async def test_submission_is_private_by_default_and_unique(
     assert submission.is_public is False
 
     duplicate = ProjectSubmission(user_id=user.id, lesson_id=lesson.id, repo_url=REPO_URL)
-    await assert_rejected(session, duplicate, "uq_project_submissions_user_id_lesson_id")
+    await assert_rejected(session, duplicate, "project_submissions.user_id")
 
 
 async def test_moving_and_archiving_a_lesson_keeps_learner_history(
@@ -242,7 +242,7 @@ async def test_lesson_with_history_cannot_be_deleted(
     session.add(history(user_id=user.id, lesson_id=lesson.id, **values))
     await session.flush()
 
-    with pytest.raises(IntegrityError, match=f"fk_{history.__tablename__}_lesson_id_lessons"):
+    with pytest.raises(IntegrityError, match="FOREIGN KEY"):
         async with session.begin_nested():
             if through_orm:
                 await session.delete(lesson)
@@ -256,7 +256,7 @@ async def test_lesson_with_history_cannot_be_deleted(
 async def test_curriculum_parents_with_children_cannot_be_deleted(
     session: AsyncSession, lesson: Lesson, model: type[Path | Course | Section]
 ) -> None:
-    with pytest.raises(IntegrityError, match="foreign key"):
+    with pytest.raises(IntegrityError, match="FOREIGN KEY"):
         async with session.begin_nested():
             await session.execute(delete(model))
 
@@ -307,4 +307,4 @@ async def test_curriculum_revision_is_recorded_once(session: AsyncSession) -> No
     saved = await session.scalar(select(CurriculumSync))
     assert saved is not None
     assert saved.status is SyncStatus.RUNNING
-    await assert_rejected(session, make_sync(), "uq_curriculum_syncs_repository_revision")
+    await assert_rejected(session, make_sync(), "curriculum_syncs.repository")

@@ -11,11 +11,12 @@ from enum import StrEnum
 from uuid import UUID, uuid4
 
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models import Course, CurriculumSync, Lesson, Path, Section, SyncStatus
+from app.models.base import utc_now
 from app.schemas.manifest import (
     Manifest,
     ManifestError,
@@ -29,9 +30,6 @@ logger = logging.getLogger(__name__)
 
 MANIFEST_NAME = "curriculum_manifest.yaml"
 PUBLICATION_NAME = "publication.json"
-
-# Arbitrary, but fixed: identifies the curriculum synchronization lock in PostgreSQL.
-SYNC_LOCK_ID = 7_301_994_120
 
 type Item = Path | Course | Section | Lesson
 type ItemModel = type[Item]
@@ -71,12 +69,18 @@ def revision_prefix(revision: str) -> str:
 async def synchronize(
     session: AsyncSession, storage: ContentStorage, notice: PublicationNotice
 ) -> SyncResult:
-    """Apply a published revision, recording the outcome. Safe to repeat."""
-    failure: SyncError | None = None
-    async with session.begin():
-        # Held until the transaction ends, so simultaneous deliveries run one after another.
-        await session.execute(select(func.pg_advisory_xact_lock(SYNC_LOCK_ID)))
+    """Apply a published revision, recording the outcome. Safe to repeat.
 
+    Needs a writing session, so that simultaneous deliveries run one after another.
+    """
+    failure: SyncError | None = None
+    # Read first, because nothing else can be written while the transaction is open.
+    try:
+        manifest, publication = await load_publication(storage, notice)
+    except SyncError as error:
+        failure = error
+
+    async with session.begin():
         current = await _latest_success(session, notice.repository)
         if current is not None and notice.sequence <= current.sequence:
             repeated = (notice.sequence, notice.revision) == (current.sequence, current.revision)
@@ -85,23 +89,18 @@ async def synchronize(
             return SyncResult(outcome)
 
         record = await _start_record(session, notice)
-        try:
-            # A savepoint, so that a failure undoes the changes but keeps the record.
-            async with session.begin_nested():
-                manifest, publication = await load_publication(storage, notice)
-                result = await apply_manifest(session, manifest, publication, notice.revision)
-        except SyncError as error:
-            failure = error
+        if failure is not None:
             record.status = SyncStatus.FAILED
-            record.error = str(error)
+            record.error = str(failure)
         else:
+            result = await apply_manifest(session, manifest, publication, notice.revision)
             record.status = SyncStatus.SUCCEEDED
             about = publication.about
             record.about_html_url = (
                 f"{revision_prefix(notice.revision)}/{about.path}" if about else None
             )
             record.about_checksum = about.sha256 if about else None
-        record.finished_at = func.clock_timestamp()
+        record.finished_at = utc_now()
 
     if failure is not None:
         logger.error("Curriculum revision %s failed: %s", notice.revision, failure)
@@ -142,7 +141,7 @@ async def _start_record(session: AsyncSession, notice: PublicationNotice) -> Cur
     record.sequence = notice.sequence
     record.status = SyncStatus.RUNNING
     record.error = None
-    record.started_at = func.now()
+    record.started_at = utc_now()
     record.finished_at = None
     await session.flush()
     return record
@@ -193,15 +192,14 @@ async def apply_manifest(
     session: AsyncSession, manifest: Manifest, publication: Publication, revision: str
 ) -> SyncResult:
     """Make the curriculum tables match the manifest. The caller controls the transaction."""
-    # Column defaults use the database clock, which can differ from this machine's.
-    now = (await session.execute(select(func.now()))).scalar_one()
+    now = utc_now()
     result = SyncResult(SyncOutcome.APPLIED)
     existing = await _load_items(session)
     wanted = _wanted_items(manifest, publication, revision, existing)
     created: set[str] = set()
     updated: set[tuple[ItemModel, str]] = set()
 
-    # Slugs and the default path are unique among active items, and PostgreSQL checks this row by
+    # Slugs and the default path are unique among active items, and SQLite checks this row by
     # row. Archiving every changed item first frees those values, so that they can be swapped.
     for model in ITEM_MODELS:
         for key, item in existing[model].items():

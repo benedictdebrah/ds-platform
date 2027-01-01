@@ -1,11 +1,10 @@
-import os
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Any, Protocol
 
 import httpx2
 import pytest
-from pydantic import PostgresDsn, SecretStr
+from pydantic import SecretStr
 
 from app.core.config import Environment, Settings
 from app.main import create_app
@@ -33,7 +32,7 @@ def client_for() -> ClientFactory:
         defaults: dict[str, Any] = {
             "environment": Environment.TEST,
             "secret_key": SecretStr("test-secret"),
-            "database_url": PostgresDsn(database_url),
+            "database_url": database_url,
         }
         app_settings = Settings(_env_file=None, **(defaults | settings))
         app = create_app(app_settings)
@@ -45,11 +44,3 @@ def client_for() -> ClientFactory:
             yield client
 
     return build
-
-
-@pytest.fixture
-def test_database_url() -> str:
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("TEST_DATABASE_URL is not set")
-    return url

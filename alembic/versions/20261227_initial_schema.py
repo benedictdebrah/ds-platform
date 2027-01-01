@@ -8,7 +8,6 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
 
 revision: str = "005efacc84c5"
 down_revision: str | Sequence[str] | None = None
@@ -38,11 +37,10 @@ def upgrade() -> None:
         sa.Column("error", sa.Text(), nullable=True),
         sa.Column(
             "started_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
-        sa.Column("finished_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("finished_at", sa.DateTime(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_curriculum_syncs")),
         sa.UniqueConstraint(
@@ -63,7 +61,7 @@ def upgrade() -> None:
         sa.Column("key", sa.String(length=200), nullable=False),
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
-        sa.Column("archived_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("archived_at", sa.DateTime(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.CheckConstraint("position >= 0", name=op.f("ck_paths_position_not_negative")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_paths")),
@@ -74,14 +72,14 @@ def upgrade() -> None:
         "paths",
         ["is_default"],
         unique=True,
-        postgresql_where=sa.text("is_default AND archived_at IS NULL"),
+        sqlite_where=sa.text("is_default AND archived_at IS NULL"),
     )
     op.create_index(
         "uq_paths_slug_active",
         "paths",
         ["slug"],
         unique=True,
-        postgresql_where=sa.text("archived_at IS NULL"),
+        sqlite_where=sa.text("archived_at IS NULL"),
     )
     op.create_table(
         "users",
@@ -93,8 +91,7 @@ def upgrade() -> None:
         sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
@@ -119,7 +116,7 @@ def upgrade() -> None:
         sa.Column("key", sa.String(length=200), nullable=False),
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
-        sa.Column("archived_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("archived_at", sa.DateTime(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.CheckConstraint("position >= 0", name=op.f("ck_courses_position_not_negative")),
         sa.ForeignKeyConstraint(
@@ -136,7 +133,7 @@ def upgrade() -> None:
         "courses",
         ["path_id", "slug"],
         unique=True,
-        postgresql_where=sa.text("archived_at IS NULL"),
+        sqlite_where=sa.text("archived_at IS NULL"),
     )
     op.create_table(
         "sessions",
@@ -144,11 +141,10 @@ def upgrade() -> None:
         sa.Column("token_hash", sa.String(length=64), nullable=False),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
-        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("expires_at", sa.DateTime(), nullable=False),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.ForeignKeyConstraint(
             ["user_id"], ["users.id"], name=op.f("fk_sessions_user_id_users"), ondelete="CASCADE"
@@ -164,7 +160,7 @@ def upgrade() -> None:
         sa.Column("key", sa.String(length=200), nullable=False),
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
-        sa.Column("archived_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("archived_at", sa.DateTime(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.CheckConstraint("position >= 0", name=op.f("ck_sections_position_not_negative")),
         sa.ForeignKeyConstraint(
@@ -190,21 +186,20 @@ def upgrade() -> None:
         sa.Column("is_project", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column(
             "learning_objectives",
-            postgresql.ARRAY(sa.Text()),
-            server_default=sa.text("'{}'"),
+            sa.JSON(),
+            server_default=sa.text("'[]'"),
             nullable=False,
         ),
         sa.Column("estimated_minutes", sa.Integer(), nullable=True),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
         sa.Column("key", sa.String(length=200), nullable=False),
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
-        sa.Column("archived_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("archived_at", sa.DateTime(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.CheckConstraint(
             "estimated_minutes > 0", name=op.f("ck_lessons_estimated_minutes_positive")
@@ -227,7 +222,7 @@ def upgrade() -> None:
         "lessons",
         ["slug"],
         unique=True,
-        postgresql_where=sa.text("archived_at IS NULL"),
+        sqlite_where=sa.text("archived_at IS NULL"),
     )
     op.create_table(
         "lesson_completions",
@@ -235,8 +230,7 @@ def upgrade() -> None:
         sa.Column("lesson_id", sa.Uuid(), nullable=False),
         sa.Column(
             "completed_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
@@ -299,23 +293,21 @@ def upgrade() -> None:
         sa.Column("is_public", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.CheckConstraint(
-            "notebook_or_demo_url ~ '^https://'",
+            "notebook_or_demo_url GLOB 'https://*'",
             name=op.f("ck_project_submissions_notebook_or_demo_url_https"),
         ),
         sa.CheckConstraint(
-            "repo_url ~ '^https://'", name=op.f("ck_project_submissions_repo_url_https")
+            "repo_url GLOB 'https://*'", name=op.f("ck_project_submissions_repo_url_https")
         ),
         sa.ForeignKeyConstraint(
             ["lesson_id"],
@@ -356,7 +348,7 @@ def downgrade() -> None:
     op.drop_index(
         "uq_lessons_slug_active",
         table_name="lessons",
-        postgresql_where=sa.text("archived_at IS NULL"),
+        sqlite_where=sa.text("archived_at IS NULL"),
     )
     op.drop_index(op.f("ix_lessons_section_id_position"), table_name="lessons")
     op.drop_table("lessons")
@@ -368,7 +360,7 @@ def downgrade() -> None:
     op.drop_index(
         "uq_courses_path_slug_active",
         table_name="courses",
-        postgresql_where=sa.text("archived_at IS NULL"),
+        sqlite_where=sa.text("archived_at IS NULL"),
     )
     op.drop_index(op.f("ix_courses_path_id_position"), table_name="courses")
     op.drop_table("courses")
@@ -376,12 +368,12 @@ def downgrade() -> None:
     op.drop_index("uq_users_email_lower", table_name="users")
     op.drop_table("users")
     op.drop_index(
-        "uq_paths_slug_active", table_name="paths", postgresql_where=sa.text("archived_at IS NULL")
+        "uq_paths_slug_active", table_name="paths", sqlite_where=sa.text("archived_at IS NULL")
     )
     op.drop_index(
         "uq_paths_default_active",
         table_name="paths",
-        postgresql_where=sa.text("is_default AND archived_at IS NULL"),
+        sqlite_where=sa.text("is_default AND archived_at IS NULL"),
     )
     op.drop_table("paths")
     op.drop_index(op.f("ix_curriculum_syncs_repository_sequence"), table_name="curriculum_syncs")

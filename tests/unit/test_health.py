@@ -1,8 +1,8 @@
 from app.core.config import Environment
 from tests.conftest import ClientFactory
 
-# Port 1 is reserved, so connections are refused.
-UNREACHABLE_DATABASE = "postgresql+asyncpg://user:hunter2@127.0.0.1:1/db"
+# SQLite creates missing files, but not missing folders.
+UNREACHABLE_DATABASE = "sqlite+aiosqlite:////missing-folder/platform.db"
 
 
 async def test_liveness_does_not_need_the_database(client_for: ClientFactory) -> None:

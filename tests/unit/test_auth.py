@@ -8,7 +8,7 @@ from app.schemas.forms import field_errors
 from tests.conftest import ClientFactory
 
 # These requests must be decided before the database is needed.
-NO_DATABASE = "postgresql+asyncpg://user:secret@127.0.0.1:1/db"
+NO_DATABASE = "sqlite+aiosqlite:////missing-folder/platform.db"
 
 
 async def test_passwords_are_hashed_with_argon2() -> None:

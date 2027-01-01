@@ -9,12 +9,13 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.models import Course, Lesson, LessonCompletion, Path, ProjectSubmission, User
+from app.models.base import utc_now
 from app.schemas.progress import Submission
 
 SOLUTIONS_PER_PAGE = 50
@@ -125,7 +126,7 @@ async def save_submission(
         insert(ProjectSubmission)
         .values(user_id=user.id, lesson_id=lesson.id, **details)
         .on_conflict_do_update(
-            index_elements=["user_id", "lesson_id"], set_={**details, "updated_at": func.now()}
+            index_elements=["user_id", "lesson_id"], set_={**details, "updated_at": utc_now()}
         )
     )
 

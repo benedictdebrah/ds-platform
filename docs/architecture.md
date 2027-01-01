@@ -13,7 +13,7 @@ lesson.qmd ──> GitHub Actions ──> object storage ───────�
                      └──────────────────────────> FastAPI application ──> learner's browser
                                                            │
                                                            ▼
-                                                      PostgreSQL
+                                                        SQLite
                                           (structure, accounts, progress)
 ```
 

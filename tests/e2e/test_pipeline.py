@@ -21,7 +21,7 @@ from tests.e2e.pipeline import (
     free_port,
     running_platform,
 )
-from tests.integration.conftest import temporary_database
+from tests.integration.conftest import database_url
 
 pytestmark = pytest.mark.e2e
 
@@ -95,28 +95,28 @@ def test_lessons_reach_learners_and_progress_is_kept(
     curriculum = Curriculum(curriculum_source, tmp_path / "curriculum", publishing)
     curriculum.keep_lessons(LESSONS)
 
-    with temporary_database() as database_url:
-        apply_migrations(database_url)
-        settings = storage | {
-            "ENVIRONMENT": "test",
-            "APP_URL": url,
-            "SECRET_KEY": "end-to-end",
-            "DATABASE_URL": database_url,
-            "CURRICULUM_REPOSITORY": "ada/lessons",
-            "WEBHOOK_SECRET": WEBHOOK_SECRET,
-            "STATIC_DIR": str(PLATFORM / "var" / "static"),
-        }
-        ada = httpx2.Client(base_url=url, headers=BROWSER, follow_redirects=True)
-        grace = httpx2.Client(base_url=url, headers=BROWSER, follow_redirects=True)
-        with ada, grace:
-            with running_platform(port, settings, tmp_path):
-                publish_first_revision(curriculum, ada)
-                learn(ada, grace)
-            # Nothing may depend on the memory of a running process.
-            with running_platform(port, settings, tmp_path):
-                assert "Lesson completed" in page(ada, MEAN)
-                publish_changes(curriculum, ada, grace)
-                refuse_mistakes(curriculum, ada)
+    database = database_url(tmp_path)
+    apply_migrations(database)
+    settings = storage | {
+        "ENVIRONMENT": "test",
+        "APP_URL": url,
+        "SECRET_KEY": "end-to-end",
+        "DATABASE_URL": database,
+        "CURRICULUM_REPOSITORY": "ada/lessons",
+        "WEBHOOK_SECRET": WEBHOOK_SECRET,
+        "STATIC_DIR": str(PLATFORM / "var" / "static"),
+    }
+    ada = httpx2.Client(base_url=url, headers=BROWSER, follow_redirects=True)
+    grace = httpx2.Client(base_url=url, headers=BROWSER, follow_redirects=True)
+    with ada, grace:
+        with running_platform(port, settings, tmp_path):
+            publish_first_revision(curriculum, ada)
+            learn(ada, grace)
+        # Nothing may depend on the memory of a running process.
+        with running_platform(port, settings, tmp_path):
+            assert "Lesson completed" in page(ada, MEAN)
+            publish_changes(curriculum, ada, grace)
+            refuse_mistakes(curriculum, ada)
 
 
 def publish_first_revision(curriculum: Curriculum, visitor: httpx2.Client) -> None:

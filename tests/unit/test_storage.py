@@ -5,7 +5,7 @@ from typing import Any
 import boto3
 import pytest
 from moto.server import ThreadedMotoServer
-from pydantic import AnyHttpUrl, PostgresDsn, SecretStr
+from pydantic import AnyHttpUrl, SecretStr
 
 from app.core.config import Settings
 from app.services.storage import (
@@ -20,7 +20,7 @@ def make_settings(**values: Any) -> Settings:
     return Settings(
         _env_file=None,
         secret_key=SecretStr("test-secret"),
-        database_url=PostgresDsn("postgresql+asyncpg://user@localhost/db"),
+        database_url="sqlite+aiosqlite:///platform.db",
         **values,
     )
 

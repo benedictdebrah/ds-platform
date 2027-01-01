@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     Column,
@@ -26,7 +27,6 @@ from sqlalchemy import (
     false,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt
@@ -50,12 +50,12 @@ class Path(CurriculumItem, Base):
     __tablename__ = "paths"
     __table_args__ = (
         # Archived items release their slug for reuse.
-        Index("uq_paths_slug_active", "slug", unique=True, postgresql_where=ACTIVE),
+        Index("uq_paths_slug_active", "slug", unique=True, sqlite_where=ACTIVE),
         Index(
             "uq_paths_default_active",
             "is_default",
             unique=True,
-            postgresql_where=text("is_default AND archived_at IS NULL"),
+            sqlite_where=text("is_default AND archived_at IS NULL"),
         ),
         CheckConstraint("position >= 0", name="position_not_negative"),
     )
@@ -72,9 +72,7 @@ class Path(CurriculumItem, Base):
 class Course(CurriculumItem, Base):
     __tablename__ = "courses"
     __table_args__ = (
-        Index(
-            "uq_courses_path_slug_active", "path_id", "slug", unique=True, postgresql_where=ACTIVE
-        ),
+        Index("uq_courses_path_slug_active", "path_id", "slug", unique=True, sqlite_where=ACTIVE),
         Index(None, "path_id", "position"),
         CheckConstraint("position >= 0", name="position_not_negative"),
     )
@@ -122,7 +120,7 @@ class Lesson(CurriculumItem, Base):
     __tablename__ = "lessons"
     __table_args__ = (
         # Unique across the platform, so a lesson keeps its URL when it moves between sections.
-        Index("uq_lessons_slug_active", "slug", unique=True, postgresql_where=ACTIVE),
+        Index("uq_lessons_slug_active", "slug", unique=True, sqlite_where=ACTIVE),
         Index(None, "section_id", "position"),
         CheckConstraint("position >= 0", name="position_not_negative"),
         CheckConstraint("estimated_minutes > 0", name="estimated_minutes_positive"),
@@ -136,7 +134,7 @@ class Lesson(CurriculumItem, Base):
     colab_url: Mapped[str | None] = mapped_column(Text)
     is_project: Mapped[bool] = mapped_column(default=False, server_default=false())
     learning_objectives: Mapped[list[str]] = mapped_column(
-        ARRAY(Text), default=list, server_default=text("'{}'")
+        JSON, default=list, server_default=text("'[]'")
     )
     estimated_minutes: Mapped[int | None]
     # When the lesson's content last changed. Set by synchronization.
